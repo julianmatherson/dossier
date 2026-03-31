@@ -1,0 +1,23 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Cases</p>
+    <h1>Operational edge cases</h1>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="stack-list">
+    <% @case_records.each do |case_record| %>
+      <div class="list-row">
+        <div>
+          <strong><%= case_record.title %></strong>
+          <p><%= case_record.customer&.display_name || "Internal case" %></p>
+        </div>
+        <div class="list-row__meta">
+          <%= status_badge(case_record.status) %>
+          <span><%= pluralize(case_record.case_tasks.count, "task") %></span>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>

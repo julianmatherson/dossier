@@ -1,0 +1,27 @@
+<div class="timeline">
+  <% if events.any? %>
+    <% events.each do |event| %>
+      <article class="timeline__item">
+        <div class="timeline__stamp">
+          <span class="timeline__dot"></span>
+          <span class="timeline__time"><%= l(event.occurred_at, format: :short) %></span>
+        </div>
+        <div class="timeline__content">
+          <div class="timeline__meta">
+            <%= status_badge(event.event_type) %>
+            <span><%= event.channel.to_s.humanize %></span>
+          </div>
+          <h4><%= timeline_summary(event) %></h4>
+          <% if event.actor.present? %>
+            <p>Logged by <strong><%= event.actor.try(:full_name) || event.actor.class.name %></strong></p>
+          <% end %>
+        </div>
+      </article>
+    <% end %>
+  <% else %>
+    <div class="empty-state">
+      <h3>No events yet</h3>
+      <p>As operators create records, action links, confirmations, and exports, the event ledger will populate here.</p>
+    </div>
+  <% end %>
+</div>

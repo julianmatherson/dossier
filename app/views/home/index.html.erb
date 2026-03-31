@@ -1,0 +1,68 @@
+<section class="marketing-hero">
+  <div class="marketing-hero__content">
+    <div class="brand-hero">
+      <%= image_tag "dossier-logo.png", alt: "Dossier logo", class: "brand-hero__logo" %>
+    </div>
+    <p class="eyebrow">Proof for every promise</p>
+    <h1>Operational proof, protection, and recovery for service businesses.</h1>
+    <p class="lede">
+      Dossier gives small teams a defensible record of approvals, deposits, fulfillment,
+      disputes, recoveries, and customer praise without turning the business into a paperwork machine.
+    </p>
+    <div class="hero-actions">
+      <%= link_to(user_signed_in? ? "Open dashboard" : "Sign in", user_signed_in? ? dashboard_path : new_user_session_path, class: "button") %>
+      <%= link_to "View pricing", pricing_path, class: "button button--ghost" %>
+    </div>
+  </div>
+
+  <div class="marketing-hero__panel">
+    <div class="mock-card">
+      <p class="eyebrow">Timeline-first workspace</p>
+      <h2>One record for approvals, payments, fulfillment, and disputes.</h2>
+      <ul class="mock-list">
+        <li>Action links for deposits, confirmations, and acknowledgments</li>
+        <li>Recovery queue for failed payments and overdue invoices</li>
+        <li>Evidence packets and testimonial capture from the same workspace</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="marketing-section">
+  <div class="section-heading">
+    <p class="eyebrow">Modules</p>
+    <h2>Built around the way service businesses actually lose and recover money.</h2>
+  </div>
+
+  <div class="feature-grid">
+    <% @features.each do |key, feature| %>
+      <article class="feature-card">
+        <p class="eyebrow"><%= feature[:title] %></p>
+        <h3><%= feature[:headline] %></h3>
+        <p><%= feature[:body] %></p>
+        <%= link_to "Explore #{feature[:title]}", platform_feature_path(key), class: "inline-link" %>
+      </article>
+    <% end %>
+  </div>
+</section>
+
+<section class="marketing-section marketing-section--stacked">
+  <div class="section-heading">
+    <p class="eyebrow">Why Dossier</p>
+    <h2>From small biz to big deal, with evidence that holds up.</h2>
+  </div>
+  <div class="pillars-grid">
+    <article class="pillar-card">
+      <h3>Timeline-first</h3>
+      <p>Every workflow centers on a structured ledger of customer actions instead of scattered notes and screenshots.</p>
+    </article>
+    <article class="pillar-card">
+      <h3>Protection-ready</h3>
+      <p>Deposits, confirmations, and policy acknowledgments are modeled as first-class records and signed links.</p>
+    </article>
+    <article class="pillar-card">
+      <h3>Recovery-minded</h3>
+      <p>Failed payments, overdue invoices, and case follow-up live next to the underlying work history.</p>
+    </article>
+  </div>
+</section>

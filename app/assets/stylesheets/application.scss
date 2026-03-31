@@ -1,0 +1,518 @@
+$canvas: #fbf6ee;
+$panel: #fffdf7;
+$ink: #26334a;
+$ink-soft: #58657b;
+$line: rgba(38, 51, 74, 0.12);
+$gold: #d1aa5a;
+$gold-soft: #f2ddb1;
+$shadow: 0 20px 60px rgba(38, 51, 74, 0.08);
+$radius-lg: 28px;
+$radius-md: 20px;
+$radius-sm: 14px;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: radial-gradient(circle at top, #fff8ed, $canvas 55%);
+  color: $ink;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+p,
+li,
+label,
+td,
+th,
+input,
+select,
+textarea,
+button {
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+p {
+  margin: 0;
+  color: $ink-soft;
+  line-height: 1.65;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 1rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid $line;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  margin-top: 0.45rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(38, 51, 74, 0.18);
+  border-radius: 16px;
+  background: #fff;
+  color: $ink;
+  font-size: 0.98rem;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.marketing-surface {
+  padding: 2rem;
+}
+
+.marketing-hero,
+.marketing-section {
+  max-width: 1180px;
+  margin: 0 auto 2rem;
+}
+
+.marketing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+  gap: 2rem;
+  padding: 2rem 0 1rem;
+}
+
+.marketing-hero__content,
+.marketing-hero__panel,
+.panel,
+.feature-card,
+.pricing-card,
+.detail-card,
+.pillar-card,
+.public-card {
+  background: rgba(255, 253, 247, 0.88);
+  border: 1px solid rgba(38, 51, 74, 0.08);
+  border-radius: $radius-lg;
+  box-shadow: $shadow;
+}
+
+.marketing-hero__content,
+.marketing-hero__panel,
+.panel,
+.public-card {
+  padding: 2rem;
+}
+
+.brand-hero__logo {
+  width: 100%;
+  max-width: 420px;
+  margin-bottom: 1.5rem;
+}
+
+.lede {
+  max-width: 40rem;
+  font-size: 1.1rem;
+}
+
+.eyebrow {
+  margin-bottom: 0.7rem;
+  color: darken($gold, 18%);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.hero-actions,
+.page-actions,
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+
+.button,
+button,
+input[type="submit"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 48px;
+  padding: 0.8rem 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, darken($ink, 2%), lighten($ink, 10%));
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button--ghost {
+  background: transparent;
+  color: $ink;
+  border: 1px solid rgba(38, 51, 74, 0.16);
+}
+
+.button--full {
+  width: 100%;
+}
+
+.app-surface {
+  background:
+    radial-gradient(circle at top left, rgba(209, 170, 90, 0.16), transparent 28%),
+    radial-gradient(circle at top right, rgba(38, 51, 74, 0.07), transparent 22%),
+    $canvas;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.app-sidebar {
+  padding: 1.5rem;
+  background: rgba(255, 250, 240, 0.82);
+  border-right: 1px solid $line;
+}
+
+.app-sidebar__logo {
+  width: 220px;
+}
+
+.app-sidebar__workspace,
+.app-sidebar__footer {
+  padding: 1.5rem 0;
+}
+
+.app-nav {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.app-nav__link {
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  color: $ink-soft;
+}
+
+.app-nav__link.is-active,
+.app-nav__link:hover {
+  background: rgba(209, 170, 90, 0.16);
+  color: $ink;
+}
+
+.app-main {
+  padding: 2rem;
+}
+
+.page-header,
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  align-items: flex-end;
+  margin-bottom: 1.5rem;
+}
+
+.stats-grid,
+.feature-grid,
+.pricing-grid,
+.detail-grid,
+.pillars-grid,
+.content-grid {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.stats-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 1.5rem;
+}
+
+.feature-grid,
+.pricing-grid,
+.pillars-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.detail-grid,
+.content-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 1.5rem;
+}
+
+.stat-card,
+.feature-card,
+.pricing-card,
+.detail-card,
+.pillar-card {
+  padding: 1.5rem;
+}
+
+.panel {
+  margin-bottom: 1.5rem;
+}
+
+.panel__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-bottom: 1.25rem;
+}
+
+.stack-list {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.list-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgba(38, 51, 74, 0.08);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.list-row--link:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 30px rgba(38, 51, 74, 0.08);
+}
+
+.list-row__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: right;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: rgba(38, 51, 74, 0.08);
+  color: $ink;
+}
+
+.status-badge--active,
+.status-badge--completed,
+.status-badge--approved,
+.status-badge--paid,
+.status-badge--connected,
+.status-badge--testimonial-received,
+.status-badge--deposit-paid,
+.status-badge--appointment-confirmed {
+  background: rgba(72, 145, 95, 0.12);
+  color: #2d6440;
+}
+
+.status-badge--overdue,
+.status-badge--failed,
+.status-badge--disputed,
+.status-badge--uncollectible {
+  background: rgba(170, 68, 57, 0.12);
+  color: #8f3128;
+}
+
+.status-badge--pending,
+.status-badge--draft,
+.status-badge--reminder-sent,
+.status-badge--deposit-requested {
+  background: rgba(209, 170, 90, 0.18);
+  color: darken($gold, 30%);
+}
+
+.timeline {
+  display: grid;
+  gap: 1rem;
+}
+
+.timeline__item {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.timeline__stamp {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.timeline__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: $gold;
+  box-shadow: 0 0 0 6px rgba(209, 170, 90, 0.16);
+}
+
+.timeline__content {
+  padding: 1rem 1.1rem;
+  border-radius: 20px;
+  border: 1px solid $line;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.timeline__meta {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  color: $ink-soft;
+  font-size: 0.85rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.form-grid__full {
+  grid-column: 1 / -1;
+}
+
+.form-errors,
+.empty-state,
+.mock-card,
+.public-card__note {
+  padding: 1rem 1.1rem;
+  border-radius: 18px;
+  background: rgba(209, 170, 90, 0.12);
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.details-grid div {
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid $line;
+}
+
+.details-grid strong,
+.details-grid span {
+  display: block;
+}
+
+.details-grid strong {
+  margin-bottom: 0.3rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: $ink-soft;
+}
+
+.inline-link {
+  color: darken($gold, 28%);
+  font-weight: 700;
+}
+
+.table-shell {
+  overflow-x: auto;
+}
+
+.public-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+}
+
+.public-card {
+  width: 100%;
+  max-width: 720px;
+}
+
+.public-card--wide {
+  width: 100%;
+  max-width: 900px;
+}
+
+.public-card__logo {
+  width: 240px;
+  margin-bottom: 1.5rem;
+}
+
+.flash {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10;
+}
+
+.flash__body {
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  background: rgba(38, 51, 74, 0.96);
+  color: #fff;
+  box-shadow: $shadow;
+}
+
+@media (max-width: 1080px) {
+  .marketing-hero,
+  .feature-grid,
+  .pricing-grid,
+  .pillars-grid,
+  .stats-grid,
+  .detail-grid,
+  .content-grid,
+  .details-grid,
+  .form-grid,
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .app-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid $line;
+  }
+
+  .timeline__item {
+    grid-template-columns: 1fr;
+  }
+}

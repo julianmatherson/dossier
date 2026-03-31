@@ -1,0 +1,23 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Settings</p>
+    <h1>Policy templates</h1>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="stack-list">
+    <% @policy_templates.each do |template| %>
+      <div class="list-row">
+        <div>
+          <strong><%= template.name %></strong>
+          <p><%= truncate(template.body, length: 120) %></p>
+        </div>
+        <div class="list-row__meta">
+          <%= status_badge(template.category) %>
+          <span><%= template.active? ? "Active" : "Draft" %></span>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>

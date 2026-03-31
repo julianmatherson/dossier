@@ -1,0 +1,15 @@
+<section class="marketing-section">
+  <div class="section-heading">
+    <p class="eyebrow"><%= @feature[:title] %></p>
+    <h1><%= @feature[:headline] %></h1>
+    <p class="lede"><%= @feature[:body] %></p>
+  </div>
+
+  <div class="detail-grid">
+    <% @feature[:bullets].each do |bullet| %>
+      <article class="detail-card">
+        <p><%= bullet %></p>
+      </article>
+    <% end %>
+  </div>
+</section>

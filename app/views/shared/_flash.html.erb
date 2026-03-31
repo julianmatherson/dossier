@@ -1,0 +1,5 @@
+<% flash.each do |key, message| %>
+  <div class="flash flash--<%= key %>">
+    <div class="flash__body"><%= message %></div>
+  </div>
+<% end %>

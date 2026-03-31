@@ -1,0 +1,117 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Overview</p>
+    <h1><%= @workspace.name %></h1>
+    <p>Timeline-first operating record for approvals, fulfillment, recovery, and trust assets.</p>
+  </div>
+  <div class="page-actions">
+    <%= link_to "New customer", new_workspace_customer_path(workspace_slug: current_workspace.slug), class: "button" %>
+    <%= link_to "New job", new_workspace_job_path(workspace_slug: current_workspace.slug), class: "button button--ghost" %>
+  </div>
+</section>
+
+<section class="stats-grid">
+  <article class="stat-card">
+    <p class="eyebrow">Customers</p>
+    <h2><%= @workspace.customers.count %></h2>
+    <p>Tracked contacts and client organizations.</p>
+  </article>
+  <article class="stat-card">
+    <p class="eyebrow">Open jobs</p>
+    <h2><%= @workspace.jobs.where(status: %w[draft scheduled in_progress]).count %></h2>
+    <p>Jobs still being quoted, scheduled, or delivered.</p>
+  </article>
+  <article class="stat-card">
+    <p class="eyebrow">At-risk invoices</p>
+    <h2><%= @at_risk_invoices.count %></h2>
+    <p>Overdue or uncollectible balances needing attention.</p>
+  </article>
+  <article class="stat-card">
+    <p class="eyebrow">Recent proof events</p>
+    <h2><%= @recent_events.count %></h2>
+    <p>Latest changes logged in the ledger.</p>
+  </article>
+</section>
+
+<section class="content-grid">
+  <article class="panel">
+    <div class="panel__header">
+      <div>
+        <p class="eyebrow">Upcoming appointments</p>
+        <h2>Next customer commitments</h2>
+      </div>
+      <%= link_to "Add appointment", new_workspace_appointment_path(workspace_slug: current_workspace.slug), class: "inline-link" %>
+    </div>
+    <% if @upcoming_appointments.any? %>
+      <div class="stack-list">
+        <% @upcoming_appointments.each do |appointment| %>
+          <div class="list-row">
+            <div>
+              <strong><%= appointment.customer.display_name %></strong>
+              <p><%= appointment.job.title %></p>
+            </div>
+            <div class="list-row__meta">
+              <%= status_badge(appointment.status) %>
+              <span><%= l(appointment.starts_at, format: :long) %></span>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty-state">
+        <h3>No appointments scheduled</h3>
+        <p>Create an appointment to start populating confirmations and no-show history.</p>
+      </div>
+    <% end %>
+  </article>
+
+  <article class="panel">
+    <div class="panel__header">
+      <div>
+        <p class="eyebrow">Recovery queue</p>
+        <h2>Revenue at risk</h2>
+      </div>
+      <%= link_to "View queue", workspace_recovery_sequences_path(workspace_slug: current_workspace.slug), class: "inline-link" %>
+    </div>
+    <% if @active_sequences.any? || @at_risk_invoices.any? %>
+      <div class="stack-list">
+        <% @active_sequences.each do |sequence| %>
+          <div class="list-row">
+            <div>
+              <strong><%= sequence.sequence_type.humanize %></strong>
+              <p><%= sequence.subject_type.to_s.humanize.presence || "General workflow" %></p>
+            </div>
+            <div class="list-row__meta"><%= status_badge(sequence.status) %></div>
+          </div>
+        <% end %>
+        <% @at_risk_invoices.each do |invoice| %>
+          <div class="list-row">
+            <div>
+              <strong><%= invoice.number %></strong>
+              <p><%= invoice.customer.display_name %></p>
+            </div>
+            <div class="list-row__meta">
+              <%= status_badge(invoice.status) %>
+              <span><%= money_cents(invoice.balance_cents) %></span>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty-state">
+        <h3>Queue is clear</h3>
+        <p>Failed payments and overdue invoice sequences will surface here.</p>
+      </div>
+    <% end %>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel__header">
+    <div>
+      <p class="eyebrow">Event ledger</p>
+      <h2>Recent proof activity</h2>
+    </div>
+  </div>
+  <%= render "shared/timeline", events: @recent_events %>
+</section>

@@ -1,0 +1,31 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Invoices</p>
+    <h1>Billing and recovery</h1>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="table-shell">
+    <table>
+      <thead>
+        <tr>
+          <th>Invoice</th>
+          <th>Customer</th>
+          <th>Status</th>
+          <th>Balance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @invoices.each do |invoice| %>
+          <tr>
+            <td><%= invoice.number %></td>
+            <td><%= invoice.customer.display_name %></td>
+            <td><%= status_badge(invoice.status) %></td>
+            <td><%= money_cents(invoice.balance_cents) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

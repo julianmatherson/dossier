@@ -1,0 +1,19 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Evidence packet</p>
+    <h1><%= @packet[:customer].display_name %></h1>
+    <p>Printable export view for disputes, no-shows, and policy enforcement prep.</p>
+  </div>
+</section>
+
+<section class="panel panel--printable">
+  <div class="details-grid">
+    <div><strong>Jobs</strong><span><%= @packet[:jobs].count %></span></div>
+    <div><strong>Appointments</strong><span><%= @packet[:appointments].count %></span></div>
+    <div><strong>Invoices</strong><span><%= @packet[:invoices].count %></span></div>
+    <div><strong>Events</strong><span><%= @packet[:events].count %></span></div>
+  </div>
+
+  <h2>Recent ledger events</h2>
+  <%= render "shared/timeline", events: @packet[:events].limit(15) %>
+</section>

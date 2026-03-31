@@ -1,0 +1,57 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Job</p>
+    <h1><%= @job.title %></h1>
+    <p><%= @job.customer.display_name %></p>
+  </div>
+  <div class="page-actions">
+    <%= status_badge(@job.status) %>
+  </div>
+</section>
+
+<section class="content-grid">
+  <article class="panel">
+    <div class="panel__header">
+      <div>
+        <p class="eyebrow">Scope</p>
+        <h2>Job summary</h2>
+      </div>
+    </div>
+    <p><%= @job.scope_summary.presence || "Scope summary not added yet." %></p>
+    <div class="details-grid">
+      <div><strong>Reference</strong><span><%= @job.reference_number.presence || "Not set" %></span></div>
+      <div><strong>Value</strong><span><%= money_cents(@job.subtotal_cents) %></span></div>
+      <div><strong>Deposit</strong><span><%= money_cents(@job.deposit_amount_cents) %></span></div>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel__header">
+      <div>
+        <p class="eyebrow">Appointments</p>
+        <h2>Fulfillment schedule</h2>
+      </div>
+    </div>
+    <div class="stack-list">
+      <% @appointments.each do |appointment| %>
+        <div class="list-row">
+          <div>
+            <strong><%= l(appointment.starts_at, format: :long) %></strong>
+            <p><%= appointment.location.presence || "Location not set" %></p>
+          </div>
+          <div class="list-row__meta"><%= status_badge(appointment.status) %></div>
+        </div>
+      <% end %>
+    </div>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel__header">
+    <div>
+      <p class="eyebrow">Timeline</p>
+      <h2>Job events</h2>
+    </div>
+  </div>
+  <%= render "shared/timeline", events: @events %>
+</section>

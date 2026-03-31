@@ -1,0 +1,26 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Jobs</p>
+    <h1>Active work records</h1>
+  </div>
+  <div class="page-actions">
+    <%= link_to "New job", new_workspace_job_path(workspace_slug: current_workspace.slug), class: "button" %>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="stack-list">
+    <% @jobs.each do |job| %>
+      <%= link_to workspace_job_path(workspace_slug: current_workspace.slug, id: job.id), class: "list-row list-row--link" do %>
+        <div>
+          <strong><%= job.title %></strong>
+          <p><%= job.customer.display_name %></p>
+        </div>
+        <div class="list-row__meta">
+          <%= status_badge(job.status) %>
+          <span><%= money_cents(job.subtotal_cents) %></span>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</section>

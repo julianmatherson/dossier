@@ -1,0 +1,27 @@
+<section class="public-shell">
+  <div class="public-card">
+    <%= image_tag "dossier-logo.png", alt: "Dossier logo", class: "public-card__logo" %>
+    <p class="eyebrow">Secure customer action</p>
+    <h1><%= @action_link.action_type.humanize %></h1>
+    <p>This signed link is tied to the Dossier event ledger and can be completed once unless it expires first.</p>
+
+    <div class="details-grid">
+      <div><strong>Status</strong><span><%= @action_link.status.humanize %></span></div>
+      <div><strong>Expires</strong><span><%= @action_link.expires_at ? l(@action_link.expires_at, format: :long) : "No expiration set" %></span></div>
+    </div>
+
+    <% if @action_link.completed? %>
+      <div class="empty-state">
+        <h3>Action already recorded</h3>
+        <p>This link has already been completed and written to the timeline.</p>
+      </div>
+    <% elsif @action_link.past_expiry? %>
+      <div class="empty-state">
+        <h3>Link expired</h3>
+        <p>The operator will need to issue a fresh link for this action.</p>
+      </div>
+    <% else %>
+      <%= button_to "Complete action", complete_action_link_path(@action_link.token), method: :patch, class: "button button--full" %>
+    <% end %>
+  </div>
+</section>

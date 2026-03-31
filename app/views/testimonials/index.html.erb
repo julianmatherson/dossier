@@ -1,0 +1,48 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Grow</p>
+    <h1>Testimonial vault</h1>
+  </div>
+</section>
+
+<section class="content-grid">
+  <article class="panel">
+    <div class="panel__header">
+      <div>
+        <p class="eyebrow">Submissions</p>
+        <h2>Approved proof assets</h2>
+      </div>
+    </div>
+    <div class="stack-list">
+      <% @testimonials.each do |testimonial| %>
+        <div class="list-row">
+          <div>
+            <strong><%= testimonial.customer.display_name %></strong>
+            <p><%= testimonial.quote_text.presence || testimonial.video_url.presence || "No content yet" %></p>
+          </div>
+          <div class="list-row__meta"><%= status_badge(testimonial.permission_status) %></div>
+        </div>
+      <% end %>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel__header">
+      <div>
+        <p class="eyebrow">Requests</p>
+        <h2>Customer follow-up</h2>
+      </div>
+    </div>
+    <div class="stack-list">
+      <% @requests.each do |request| %>
+        <div class="list-row">
+          <div>
+            <strong><%= request.customer.display_name %></strong>
+            <p><%= testimonial_submission_url(request.token) %></p>
+          </div>
+          <div class="list-row__meta"><%= status_badge(request.status) %></div>
+        </div>
+      <% end %>
+    </div>
+  </article>
+</section>

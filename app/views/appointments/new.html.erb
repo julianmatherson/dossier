@@ -1,0 +1,42 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Appointments</p>
+    <h1>Schedule appointment</h1>
+  </div>
+</section>
+
+<section class="panel panel--form">
+  <%= form_with model: @appointment, url: workspace_appointments_path(workspace_slug: current_workspace.slug), class: "form-grid" do |form| %>
+    <label>
+      <span>Customer</span>
+      <%= form.collection_select :customer_id, current_workspace.customers.order(:name), :id, :display_name %>
+    </label>
+    <label>
+      <span>Job</span>
+      <%= form.collection_select :job_id, current_workspace.jobs.order(:title), :id, :title %>
+    </label>
+    <label>
+      <span>Starts at</span>
+      <%= form.datetime_local_field :starts_at %>
+    </label>
+    <label>
+      <span>Ends at</span>
+      <%= form.datetime_local_field :ends_at %>
+    </label>
+    <label>
+      <span>Status</span>
+      <%= form.select :status, Appointment.statuses.keys.map { |value| [value.humanize, value] } %>
+    </label>
+    <label>
+      <span>Location</span>
+      <%= form.text_field :location %>
+    </label>
+    <label class="form-grid__full">
+      <span>Notes</span>
+      <%= form.text_area :notes, rows: 4 %>
+    </label>
+    <div class="form-actions form-grid__full">
+      <%= form.submit "Create appointment", class: "button" %>
+    </div>
+  <% end %>
+</section>

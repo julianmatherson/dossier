@@ -1,0 +1,51 @@
+<%= form_with model: customer, url: workspace_customers_path(workspace_slug: current_workspace.slug), class: "form-grid" do |form| %>
+  <% if customer.errors.any? %>
+    <div class="form-errors">
+      <h3>Fix the highlighted fields</h3>
+      <ul>
+        <% customer.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <label>
+    <span>Name</span>
+    <%= form.text_field :name %>
+  </label>
+
+  <label>
+    <span>Company</span>
+    <%= form.text_field :company_name %>
+  </label>
+
+  <label>
+    <span>Email</span>
+    <%= form.email_field :email %>
+  </label>
+
+  <label>
+    <span>Phone</span>
+    <%= form.telephone_field :phone %>
+  </label>
+
+  <label>
+    <span>Status</span>
+    <%= form.select :status, Customer.statuses.keys.map { |value| [value.humanize, value] }, {}, { class: "field-select" } %>
+  </label>
+
+  <label>
+    <span>Time zone</span>
+    <%= form.text_field :time_zone, placeholder: "Central Time (US & Canada)" %>
+  </label>
+
+  <label class="form-grid__full">
+    <span>Notes</span>
+    <%= form.text_area :notes, rows: 5 %>
+  </label>
+
+  <div class="form-actions form-grid__full">
+    <%= form.submit "Create customer", class: "button" %>
+  </div>
+<% end %>

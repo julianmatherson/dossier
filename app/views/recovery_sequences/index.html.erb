@@ -1,0 +1,21 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Recover</p>
+    <h1>Recovery queue</h1>
+    <p>Failed payment and overdue invoice workflows appear here with status and subject context.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="stack-list">
+    <% @recovery_sequences.each do |sequence| %>
+      <div class="list-row">
+        <div>
+          <strong><%= sequence.sequence_type.humanize %></strong>
+          <p><%= sequence.subject_type.to_s.humanize.presence || "General sequence" %></p>
+        </div>
+        <div class="list-row__meta"><%= status_badge(sequence.status) %></div>
+      </div>
+    <% end %>
+  </div>
+</section>

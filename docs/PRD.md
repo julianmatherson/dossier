@@ -1,0 +1,44 @@
+# Dossier Product Requirements
+
+## Summary
+
+Dossier is a multi-module operations platform for service-based small businesses. The MVP centers on a structured timeline of customer agreements, payments, fulfillment milestones, policy acknowledgments, disputes, and testimonials.
+
+## Primary Users
+
+- Owner-operators who need fast setup and clear ROI
+- Ops managers who need accountability and status visibility
+- Finance/admin operators who need invoice and recovery clarity
+
+## Core Outcomes
+
+- Operators can create and manage customers, jobs, and appointments
+- Operators can capture structured events in a timeline
+- Operators can send action links for approvals, deposits, and confirmations
+- Operators can export evidence packets
+- Operators can run basic failed-payment and overdue-invoice recovery flows
+- Operators can request and store testimonials
+
+## V1 Scope
+
+### Must Have
+
+- Multi-tenant accounts, users, memberships, and roles
+- Customer, job, appointment, invoice, payment, and event ledger records
+- Policy templates, acknowledgments, and action links
+- Confirmation, no-show, evidence export, and recovery scaffolds
+- Testimonial request and vault scaffolds
+
+### Should Have
+
+- Scope-change approvals
+- Cancellation and refund rules
+- Customer portal improvements
+- Revenue dashboard expansion
+
+### Later
+
+- Referrals
+- AI case assist
+- Deeper provider integrations
+- Vertical templates
