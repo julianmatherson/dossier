@@ -1,0 +1,38 @@
+<%= form_with model: @policy_template, url: workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), class: "form-grid" do |form| %>
+  <% if @policy_template.errors.any? %>
+    <div class="form-errors">
+      <h3>Fix the highlighted fields</h3>
+      <ul>
+        <% @policy_template.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <label>
+    <span>Name</span>
+    <%= form.text_field :name %>
+  </label>
+  <label>
+    <span>Category</span>
+    <%= form.select :category, PolicyTemplate.categories.keys.map { |value| [ value.humanize, value ] } %>
+  </label>
+  <label>
+    <span>Version</span>
+    <%= form.number_field :version, min: 1 %>
+  </label>
+  <label>
+    <span>Status</span>
+    <%= form.select :active, [["Active", true], ["Draft", false]] %>
+  </label>
+  <label class="form-grid__full">
+    <span>Body</span>
+    <%= form.text_area :body, rows: 8 %>
+  </label>
+
+  <div class="form-actions form-grid__full">
+    <%= form.submit "Save policy", class: "button" %>
+    <%= link_to "Cancel", workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), class: "button button--ghost", data: (turbo_frame_request? ? modal_link_data : {}) %>
+  </div>
+<% end %>

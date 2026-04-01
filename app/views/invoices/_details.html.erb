@@ -1,0 +1,98 @@
+<% delete_form_data = { turbo_confirm: "Delete invoice #{@invoice.number}?" } %>
+<% delete_form_data[:turbo_frame] = "_top" if turbo_frame_request? %>
+<% edit_link_data = turbo_frame_request? ? modal_link_data : {} %>
+
+<div class="page-actions record-actions">
+  <% if turbo_frame_request? %>
+    <%= link_to "Open page", workspace_invoice_path(workspace_slug: current_workspace.slug, id: @invoice), class: "button button--ghost", data: { turbo_frame: "_top" } %>
+  <% end %>
+  <%= link_to edit_workspace_invoice_path(workspace_slug: current_workspace.slug, id: @invoice), class: "icon-action icon-action--edit", data: edit_link_data, aria: { label: "Edit invoice" }, title: "Edit invoice" do %>
+    <%= action_icon(:edit) %>
+    <span class="sr-only">Edit invoice</span>
+  <% end %>
+  <%= button_to workspace_invoice_path(workspace_slug: current_workspace.slug, id: @invoice), method: :delete, class: "icon-action icon-action--danger", form: { data: delete_form_data }, aria: { label: "Delete invoice" }, title: "Delete invoice" do %>
+    <%= action_icon(:trash) %>
+    <span class="sr-only">Delete invoice</span>
+  <% end %>
+</div>
+
+<section class="content-grid">
+  <article class="panel">
+    <div class="panel__header">
+      <div>
+        <p class="eyebrow">Billing</p>
+        <h2>Invoice details</h2>
+      </div>
+      <%= status_badge(@invoice.status) %>
+    </div>
+
+    <div class="details-grid">
+      <div>
+        <strong>Invoice</strong>
+        <span><%= @invoice.number %></span>
+      </div>
+      <div>
+        <strong>Customer</strong>
+        <span><%= link_to @invoice.customer.display_name, workspace_customer_path(workspace_slug: current_workspace.slug, id: @invoice.customer), class: "inline-link", data: modal_link_data %></span>
+      </div>
+      <div>
+        <strong>Job</strong>
+        <span>
+          <% if @invoice.job.present? %>
+            <%= link_to @invoice.job.title, workspace_job_path(workspace_slug: current_workspace.slug, id: @invoice.job), class: "inline-link", data: modal_link_data %>
+          <% else %>
+            Not attached
+          <% end %>
+        </span>
+      </div>
+      <div>
+        <strong>Due on</strong>
+        <span><%= @invoice.due_on.present? ? l(@invoice.due_on, format: :long) : "Not set" %></span>
+      </div>
+      <div>
+        <strong>Total</strong>
+        <span><%= money_cents(@invoice.total_cents) %></span>
+      </div>
+      <div>
+        <strong>Balance</strong>
+        <span><%= money_cents(@invoice.balance_cents) %></span>
+      </div>
+      <div>
+        <strong>Issued</strong>
+        <span><%= @invoice.issued_at.present? ? l(@invoice.issued_at, format: :long) : "Not issued" %></span>
+      </div>
+      <div>
+        <strong>Paid</strong>
+        <span><%= @invoice.paid_at.present? ? l(@invoice.paid_at, format: :long) : "Not paid" %></span>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel__header">
+      <div>
+        <p class="eyebrow">Recovery</p>
+        <h2>Collection context</h2>
+      </div>
+    </div>
+
+    <div class="details-grid">
+      <div>
+        <strong>Payments logged</strong>
+        <span><%= @payments.count %></span>
+      </div>
+      <div>
+        <strong>Attempts logged</strong>
+        <span><%= @payment_attempts.count %></span>
+      </div>
+      <div>
+        <strong>Latest payment</strong>
+        <span><%= @payments.first&.paid_at.present? ? l(@payments.first.paid_at, format: :short) : "None yet" %></span>
+      </div>
+      <div>
+        <strong>Latest attempt</strong>
+        <span><%= @payment_attempts.first&.attempted_at.present? ? l(@payment_attempts.first.attempted_at, format: :short) : "None yet" %></span>
+      </div>
+    </div>
+  </article>
+</section>

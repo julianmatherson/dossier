@@ -2,17 +2,37 @@ class TestimonialSubmissionsController < ApplicationController
   before_action :set_request
 
   def show
-    @testimonial = @testimonial_request.testimonial || @testimonial_request.build_testimonial(
-      workspace: @testimonial_request.workspace,
-      customer: @testimonial_request.customer
-    )
+    if @testimonial_request.past_expiry?
+      @submission_state = :expired
+      @testimonial = @testimonial_request.testimonial || build_testimonial
+      return render :show, status: :gone
+    end
+
+    if !@testimonial_request.accepting_submission?
+      @submission_state = :submitted
+      @testimonial = @testimonial_request.testimonial
+      return
+    end
+
+    @submission_state = :open
+    @testimonial = @testimonial_request.testimonial || build_testimonial
   end
 
   def create
-    @testimonial = @testimonial_request.testimonial || @testimonial_request.build_testimonial(
-      workspace: @testimonial_request.workspace,
-      customer: @testimonial_request.customer
-    )
+    if @testimonial_request.past_expiry?
+      @submission_state = :expired
+      @testimonial = @testimonial_request.testimonial || build_testimonial
+      return render :show, status: :gone
+    end
+
+    unless @testimonial_request.accepting_submission?
+      @submission_state = :submitted
+      @testimonial = @testimonial_request.testimonial
+      return render :show, status: :unprocessable_content
+    end
+
+    @submission_state = :open
+    @testimonial = @testimonial_request.testimonial || build_testimonial
     @testimonial.assign_attributes(testimonial_params.merge(submitted_at: Time.current, status: "submitted"))
 
     if @testimonial.save
@@ -34,6 +54,13 @@ class TestimonialSubmissionsController < ApplicationController
 
   def set_request
     @testimonial_request = TestimonialRequest.find_by!(token: params[:token])
+  end
+
+  def build_testimonial
+    @testimonial_request.build_testimonial(
+      workspace: @testimonial_request.workspace,
+      customer: @testimonial_request.customer
+    )
   end
 
   def testimonial_params

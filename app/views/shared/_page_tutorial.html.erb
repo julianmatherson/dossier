@@ -1,0 +1,90 @@
+<% if tutorial.present? %>
+  <% slides = Array(tutorial["slides"]).compact %>
+
+  <div class="page-tutorial" data-page-tutorial-target="modal" hidden>
+    <button type="button" class="page-tutorial__backdrop" aria-label="Close page tutorial" data-action="click->page-tutorial#dismiss"></button>
+
+    <div class="page-tutorial__dialog" role="dialog" aria-modal="true" aria-labelledby="page-tutorial-title">
+      <div class="page-tutorial__header">
+        <div class="page-tutorial__header-copy">
+          <p class="eyebrow">Page tutorial</p>
+          <h2 id="page-tutorial-title"><%= tutorial["title"] %></h2>
+          <p><%= tutorial["summary"] %></p>
+        </div>
+
+        <button type="button" class="page-tutorial__close" aria-label="Close tutorial" data-action="click->page-tutorial#dismiss">
+          Close
+        </button>
+      </div>
+
+      <% if slides.size > 1 %>
+        <div class="page-tutorial__carousel">
+          <% slides.each_with_index do |slide, index| %>
+            <% slide_title = slide.is_a?(Hash) ? slide["title"] : nil %>
+            <% slide_body = slide.is_a?(Hash) ? (slide["body"] || slide["text"]) : slide %>
+            <% slide_bullets = slide.is_a?(Hash) ? Array(slide["bullets"]).compact : [] %>
+
+            <section class="page-tutorial__slide<%= " is-active" if index.zero? %>" data-page-tutorial-target="slide" aria-hidden="<%= index.zero? ? "false" : "true" %>">
+              <p class="page-tutorial__step">Step <%= index + 1 %> of <%= slides.size %></p>
+
+              <% if slide_title.present? %>
+                <h3><%= slide_title %></h3>
+              <% end %>
+
+              <% if slide_body.present? %>
+                <p><%= slide_body %></p>
+              <% end %>
+
+              <% if slide_bullets.any? %>
+                <ul class="page-tutorial__list">
+                  <% slide_bullets.each do |bullet| %>
+                    <li><%= bullet %></li>
+                  <% end %>
+                </ul>
+              <% end %>
+            </section>
+          <% end %>
+
+          <div class="page-tutorial__nav">
+            <button type="button" class="button button--ghost" data-page-tutorial-target="prevButton" data-action="click->page-tutorial#previous">
+              Back
+            </button>
+
+            <div class="page-tutorial__dots" aria-label="Tutorial progress">
+              <% slides.each_with_index do |_, index| %>
+                <button
+                  type="button"
+                  class="page-tutorial__dot<%= " is-active" if index.zero? %>"
+                  data-page-tutorial-target="dot"
+                  data-action="click->page-tutorial#goTo"
+                  data-index="<%= index %>"
+                  aria-label="Go to tutorial step <%= index + 1 %>"
+                ></button>
+              <% end %>
+            </div>
+
+            <button type="button" class="button" data-page-tutorial-target="primaryButton nextButton" data-action="click->page-tutorial#next">
+              Next
+            </button>
+          </div>
+        </div>
+      <% else %>
+        <% bullets = Array(tutorial["bullets"]).compact %>
+
+        <% if bullets.any? %>
+          <ul class="page-tutorial__list">
+            <% bullets.each do |bullet| %>
+              <li><%= bullet %></li>
+            <% end %>
+          </ul>
+        <% end %>
+
+        <div class="page-tutorial__actions">
+          <button type="button" class="button" data-page-tutorial-target="primaryButton" data-action="click->page-tutorial#dismiss">
+            Got it
+          </button>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>

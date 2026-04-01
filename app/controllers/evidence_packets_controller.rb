@@ -1,4 +1,6 @@
 class EvidencePacketsController < AuthenticatedController
+  require_workspace_permission :evidence_packets
+
   def show
     @customer = current_workspace.customers.find(params[:customer_id])
     @packet = EvidencePackets::Assembler.new(customer: @customer).call

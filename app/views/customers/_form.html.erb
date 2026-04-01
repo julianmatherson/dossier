@@ -1,4 +1,7 @@
-<%= form_with model: customer, url: workspace_customers_path(workspace_slug: current_workspace.slug), class: "form-grid" do |form| %>
+<% customer_path = customer.persisted? ? workspace_customer_path(workspace_slug: current_workspace.slug, id: customer) : workspace_customers_path(workspace_slug: current_workspace.slug) %>
+<% submit_label = customer.persisted? ? "Save customer" : "Create customer" %>
+
+<%= form_with model: customer, url: customer_path, class: "form-grid" do |form| %>
   <% if customer.errors.any? %>
     <div class="form-errors">
       <h3>Fix the highlighted fields</h3>
@@ -46,6 +49,9 @@
   </label>
 
   <div class="form-actions form-grid__full">
-    <%= form.submit "Create customer", class: "button" %>
+    <%= form.submit submit_label, class: "button" %>
+    <% if customer.persisted? %>
+      <%= link_to "Cancel", workspace_customer_path(workspace_slug: current_workspace.slug, id: customer), class: "button button--ghost", data: (turbo_frame_request? ? modal_link_data : {}) %>
+    <% end %>
   </div>
 <% end %>

@@ -1,0 +1,50 @@
+<%= form_with model: @case_record, url: workspace_case_record_path(workspace_slug: current_workspace.slug, id: @case_record), class: "form-grid" do |form| %>
+  <% if @case_record.errors.any? %>
+    <div class="form-errors">
+      <h3>Fix the highlighted fields</h3>
+      <ul>
+        <% @case_record.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <label>
+    <span>Customer</span>
+    <%= form.collection_select :customer_id, current_workspace.customers.order(:name), :id, :display_name, { include_blank: "Internal case" } %>
+  </label>
+  <label>
+    <span>Job</span>
+    <%= form.collection_select :job_id, current_workspace.jobs.order(:title), :id, :title, { include_blank: "No job" } %>
+  </label>
+  <label>
+    <span>Title</span>
+    <%= form.text_field :title %>
+  </label>
+  <label>
+    <span>Status</span>
+    <%= form.select :status, CaseRecord.statuses.keys.map { |value| [ value.humanize, value ] } %>
+  </label>
+  <label>
+    <span>Priority</span>
+    <%= form.select :priority, CaseRecord.priorities.keys.map { |value| [ value.humanize, value ] } %>
+  </label>
+  <label>
+    <span>Opened at</span>
+    <%= form.datetime_local_field :opened_at %>
+  </label>
+  <label>
+    <span>Closed at</span>
+    <%= form.datetime_local_field :closed_at %>
+  </label>
+  <label class="form-grid__full">
+    <span>Summary</span>
+    <%= form.text_area :summary, rows: 6 %>
+  </label>
+
+  <div class="form-actions form-grid__full">
+    <%= form.submit "Save case", class: "button" %>
+    <%= link_to "Cancel", workspace_case_record_path(workspace_slug: current_workspace.slug, id: @case_record), class: "button button--ghost", data: (turbo_frame_request? ? modal_link_data : {}) %>
+  </div>
+<% end %>

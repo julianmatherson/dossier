@@ -1,71 +1,20 @@
-<section class="page-header">
-  <div>
-    <p class="eyebrow">Customer</p>
-    <h1><%= @customer.display_name %></h1>
-    <p><%= [@customer.email, @customer.phone].compact.join(" · ") %></p>
-  </div>
-  <div class="page-actions">
-    <%= link_to "New job", new_workspace_job_path(workspace_slug: current_workspace.slug), class: "button" %>
-    <%= link_to "Evidence packet", workspace_customer_evidence_packet_path(workspace_slug: current_workspace.slug, customer_id: @customer.id), class: "button button--ghost" %>
-  </div>
-</section>
-
-<section class="stats-grid">
-  <article class="stat-card">
-    <p class="eyebrow">Jobs</p>
-    <h2><%= @jobs.count %></h2>
-  </article>
-  <article class="stat-card">
-    <p class="eyebrow">Appointments</p>
-    <h2><%= @appointments.count %></h2>
-  </article>
-  <article class="stat-card">
-    <p class="eyebrow">Invoices</p>
-    <h2><%= @invoices.count %></h2>
-  </article>
-  <article class="stat-card">
-    <p class="eyebrow">Ledger events</p>
-    <h2><%= @events.count %></h2>
-  </article>
-</section>
-
-<section class="content-grid">
-  <article class="panel">
-    <div class="panel__header">
-      <div>
-        <p class="eyebrow">Work history</p>
-        <h2>Jobs and appointments</h2>
-      </div>
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag "modal" do %>
+    <%= render "shared/modal",
+               eyebrow: "Customers",
+               title: @customer.display_name,
+               description: [ @customer.email, @customer.phone ].compact.join(" · ").presence || "Workspace customer record" do %>
+      <%= render "details" %>
+    <% end %>
+  <% end %>
+<% else %>
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Customer</p>
+      <h1><%= @customer.display_name %></h1>
+      <p><%= [@customer.email, @customer.phone].compact.join(" · ") %></p>
     </div>
-    <div class="stack-list">
-      <% @jobs.each do |job| %>
-        <%= link_to workspace_job_path(workspace_slug: current_workspace.slug, id: job.id), class: "list-row list-row--link" do %>
-          <div>
-            <strong><%= job.title %></strong>
-            <p><%= job.reference_number.presence || "No reference number" %></p>
-          </div>
-          <div class="list-row__meta"><%= status_badge(job.status) %></div>
-        <% end %>
-      <% end %>
-      <% @appointments.each do |appointment| %>
-        <div class="list-row">
-          <div>
-            <strong><%= l(appointment.starts_at, format: :long) %></strong>
-            <p><%= appointment.location.presence || "Location to be confirmed" %></p>
-          </div>
-          <div class="list-row__meta"><%= status_badge(appointment.status) %></div>
-        </div>
-      <% end %>
-    </div>
-  </article>
+  </section>
 
-  <article class="panel">
-    <div class="panel__header">
-      <div>
-        <p class="eyebrow">Timeline</p>
-        <h2>Proof history</h2>
-      </div>
-    </div>
-    <%= render "shared/timeline", events: @events %>
-  </article>
-</section>
+  <%= render "details" %>
+<% end %>

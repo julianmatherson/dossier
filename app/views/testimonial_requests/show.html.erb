@@ -1,0 +1,20 @@
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag "modal" do %>
+    <%= render "shared/modal",
+               eyebrow: "Grow",
+               title: @testimonial_request.customer.display_name,
+               description: "Testimonial request" do %>
+      <%= render "details" %>
+    <% end %>
+  <% end %>
+<% else %>
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Grow</p>
+      <h1><%= @testimonial_request.customer.display_name %></h1>
+      <p>Testimonial request</p>
+    </div>
+  </section>
+
+  <%= render "details" %>
+<% end %>

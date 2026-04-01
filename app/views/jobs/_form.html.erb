@@ -1,0 +1,58 @@
+<% job_path = job.persisted? ? workspace_job_path(workspace_slug: current_workspace.slug, id: job) : workspace_jobs_path(workspace_slug: current_workspace.slug) %>
+<% submit_label = job.persisted? ? "Save job" : "Create job" %>
+
+<%= form_with model: job, url: job_path, class: "form-grid" do |form| %>
+  <% if job.errors.any? %>
+    <div class="form-errors">
+      <h3>Fix the highlighted fields</h3>
+      <ul>
+        <% job.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <label>
+    <span>Customer</span>
+    <%= form.collection_select :customer_id, current_workspace.customers.order(:name), :id, :display_name %>
+  </label>
+  <label>
+    <span>Title</span>
+    <%= form.text_field :title %>
+  </label>
+  <label>
+    <span>Reference number</span>
+    <%= form.text_field :reference_number %>
+  </label>
+  <label>
+    <span>Status</span>
+    <%= form.select :status, Job.statuses.keys.map { |value| [ value.humanize, value ] } %>
+  </label>
+  <label>
+    <span>Starts on</span>
+    <%= form.date_field :starts_on %>
+  </label>
+  <label>
+    <span>Ends on</span>
+    <%= form.date_field :ends_on %>
+  </label>
+  <label>
+    <span>Subtotal (cents)</span>
+    <%= form.number_field :subtotal_cents %>
+  </label>
+  <label>
+    <span>Deposit (cents)</span>
+    <%= form.number_field :deposit_amount_cents %>
+  </label>
+  <label class="form-grid__full">
+    <span>Scope summary</span>
+    <%= form.text_area :scope_summary, rows: 5 %>
+  </label>
+  <div class="form-actions form-grid__full">
+    <%= form.submit submit_label, class: "button" %>
+    <% if job.persisted? %>
+      <%= link_to "Cancel", workspace_job_path(workspace_slug: current_workspace.slug, id: job), class: "button button--ghost", data: (turbo_frame_request? ? modal_link_data : {}) %>
+    <% end %>
+  </div>
+<% end %>

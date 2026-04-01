@@ -1,0 +1,101 @@
+<% content_for :title, "Create Account | Dossier" %>
+
+<div class="public-page public-page--auth">
+  <%= render "shared/public_nav" %>
+
+  <section class="auth-shell auth-shell--signup">
+    <article class="auth-story">
+      <p class="eyebrow">Start Dossier</p>
+      <h1>Stand up a serious operating record before the next no-show, refund fight, or overdue invoice.</h1>
+      <p class="lede">
+        Create the owner account, name the business, pick the workspace, and Dossier opens with the core record already structured around the work.
+      </p>
+
+      <div class="auth-proof-grid auth-proof-grid--two">
+        <article class="auth-proof-card">
+          <strong>One owner account</strong>
+          <p>Sign up creates the first workspace and owner membership so the dashboard is usable immediately.</p>
+        </article>
+        <article class="auth-proof-card">
+          <strong>Built for service operations</strong>
+          <p>Customers, jobs, appointments, invoices, and the event ledger start inside the same workspace boundary.</p>
+        </article>
+        <article class="auth-proof-card">
+          <strong>Ready for proof</strong>
+          <p>Action links, evidence packets, recoveries, and testimonials all grow from the same record later.</p>
+        </article>
+      </div>
+    </article>
+
+    <div class="auth-panel">
+      <div class="auth-card auth-card--wide">
+        <%= image_tag "dossier-mark.png", alt: "", class: "auth-card__mark" %>
+        <p class="eyebrow">Create account</p>
+        <h2>Open your workspace.</h2>
+        <p class="auth-card__intro">Capture the operator, the business, and the workspace in one pass.</p>
+
+        <% if resource.errors.any? %>
+          <div class="form-errors">
+            <h3>Fix the highlighted fields</h3>
+            <ul>
+              <% resource.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "auth-form auth-form--grid" }) do |form| %>
+          <label class="auth-field">
+            <span>First name</span>
+            <%= form.text_field :first_name, autofocus: true, autocomplete: "given-name" %>
+          </label>
+
+          <label class="auth-field">
+            <span>Last name</span>
+            <%= form.text_field :last_name, autocomplete: "family-name" %>
+          </label>
+
+          <label class="auth-field auth-field--full">
+            <span>Business name</span>
+            <%= form.text_field :business_name, autocomplete: "organization" %>
+          </label>
+
+          <label class="auth-field">
+            <span>Workspace name</span>
+            <%= form.text_field :workspace_name, placeholder: "Defaults to the business name" %>
+          </label>
+
+          <label class="auth-field">
+            <span>Time zone</span>
+            <%= form.time_zone_select :time_zone, ActiveSupport::TimeZone.us_zones, { default: resource.time_zone.presence || time_zone_default }, { class: "field-select" } %>
+          </label>
+
+          <label class="auth-field auth-field--full">
+            <span>Email</span>
+            <%= form.email_field :email, autocomplete: "email" %>
+          </label>
+
+          <label class="auth-field">
+            <span>Password</span>
+            <%= form.password_field :password, autocomplete: "new-password" %>
+          </label>
+
+          <label class="auth-field">
+            <span>Confirm password</span>
+            <%= form.password_field :password_confirmation, autocomplete: "new-password" %>
+          </label>
+
+          <div class="form-actions auth-field--full">
+            <%= form.submit "Create workspace", class: "button button--full" %>
+          </div>
+        <% end %>
+
+        <div class="auth-links">
+          <span>Already have an account?</span>
+          <%= link_to "Log in", new_user_session_path, class: "inline-link" %>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

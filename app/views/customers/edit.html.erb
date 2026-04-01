@@ -1,0 +1,22 @@
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag "modal" do %>
+    <%= render "shared/modal",
+               eyebrow: "Customers",
+               title: "Edit #{@customer.display_name}",
+               description: "Update the customer record without losing the surrounding workflow context." do %>
+      <%= render "form", customer: @customer %>
+    <% end %>
+  <% end %>
+<% else %>
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Customers</p>
+      <h1>Edit customer</h1>
+      <p><%= @customer.display_name %></p>
+    </div>
+  </section>
+
+  <section class="panel panel--form">
+    <%= render "form", customer: @customer %>
+  </section>
+<% end %>

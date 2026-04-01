@@ -25,3 +25,5 @@
 - Recovery queue renders seeded sequences
 - Policy templates appear in settings
 - Integration readiness page lists provider slots
+- Each authenticated workspace page exposes a page guide with matching tutorial content
+- Workspace cards, tables, forms, and lists keep reduced font sizing with clearer spacing

@@ -1,0 +1,22 @@
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag "modal" do %>
+    <%= render "shared/modal",
+               eyebrow: "Jobs",
+               title: "Edit #{@job.title}",
+               description: @job.customer.display_name do %>
+      <%= render "form", job: @job %>
+    <% end %>
+  <% end %>
+<% else %>
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Jobs</p>
+      <h1>Edit job</h1>
+      <p><%= @job.title %></p>
+    </div>
+  </section>
+
+  <section class="panel panel--form">
+    <%= render "form", job: @job %>
+  </section>
+<% end %>

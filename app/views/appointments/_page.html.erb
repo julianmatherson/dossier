@@ -1,0 +1,181 @@
+<div id="appointments_page">
+  <section class="appointments-page">
+    <header class="appointments-hero">
+      <div class="appointments-hero__top">
+        <div class="appointments-hero__heading">
+          <div>
+            <p class="eyebrow">Appointments</p>
+            <h1>Commitments and confirmations</h1>
+            <p class="appointments-hero__lede">
+              Calendar-first scheduling for upcoming work, with recent outcomes still visible for follow-up.
+            </p>
+          </div>
+        </div>
+
+        <div class="page-actions">
+          <%= link_to "Add appointment", new_workspace_appointment_path(workspace_slug: current_workspace.slug), class: "button button--ghost appointments-hero__button" %>
+        </div>
+      </div>
+
+      <div class="appointments-hero__stats">
+        <div class="appointments-hero__stat">
+          <span>Visible window</span>
+          <strong><%= @calendar_start.strftime("%b %-d") %> to <%= @calendar_end.strftime("%b %-d") %></strong>
+        </div>
+        <div class="appointments-hero__stat">
+          <span>Upcoming</span>
+          <strong><%= @upcoming_appointments.count %> appointments</strong>
+        </div>
+        <div class="appointments-hero__stat">
+          <span>Confirmed</span>
+          <strong><%= @appointments.count { |appointment| appointment.confirmed? } %> locked in</strong>
+        </div>
+      </div>
+    </header>
+
+    <div class="appointments-layout">
+      <section class="panel appointments-calendar">
+        <div class="panel__header appointments-calendar__header">
+          <div>
+            <p class="eyebrow">Calendar view</p>
+            <h2>Six-week schedule</h2>
+          </div>
+          <p class="appointments-calendar__note">
+            Review open days, on-site commitments, and confirmations without leaving the month view.
+          </p>
+        </div>
+
+        <div class="appointments-calendar__frame">
+          <div class="appointments-calendar__weekdays" aria-hidden="true">
+            <% @calendar_days.first(7).each do |date| %>
+              <span><%= date.strftime("%A") %></span>
+            <% end %>
+          </div>
+
+          <div class="appointments-calendar__grid">
+            <% @calendar_days.each do |date| %>
+              <% day_appointments = @appointments_by_day.fetch(date, []) %>
+              <% day_classes = [ "appointments-day" ] %>
+              <% day_classes << "is-today" if date == Time.zone.today %>
+              <% day_classes << "is-empty" if day_appointments.empty? %>
+
+              <% if day_appointments.empty? %>
+                <%= link_to new_workspace_appointment_path(workspace_slug: current_workspace.slug, starts_at: date.strftime("%Y-%m-%dT09:00")),
+                            class: [ *day_classes, "appointments-day--link" ].join(" "),
+                            data: { turbo_frame: "modal" } do %>
+                  <div class="appointments-day__header">
+                    <div>
+                      <p class="appointments-day__weekday"><%= date.strftime("%a") %></p>
+                      <h3><%= date.day %></h3>
+                    </div>
+
+                    <% if date.day == 1 || date == @calendar_start %>
+                      <span class="appointments-day__month"><%= date.strftime("%b") %></span>
+                    <% end %>
+                  </div>
+
+                  <div class="appointments-day__appointments">
+                    <p class="appointments-day__empty">Open day</p>
+                  </div>
+                <% end %>
+              <% else %>
+                <article class="<%= day_classes.join(" ") %>">
+                  <div class="appointments-day__header">
+                    <div>
+                      <p class="appointments-day__weekday"><%= date.strftime("%a") %></p>
+                      <h3><%= date.day %></h3>
+                    </div>
+
+                    <% if date.day == 1 || date == @calendar_start %>
+                      <span class="appointments-day__month"><%= date.strftime("%b") %></span>
+                    <% end %>
+                  </div>
+
+                  <div class="appointments-day__appointments">
+                    <% day_appointments.each do |appointment| %>
+                      <%= link_to workspace_appointment_path(workspace_slug: current_workspace.slug, id: appointment),
+                                  class: "appointment-card appointment-card--#{appointment.status.dasherize} appointment-card--link",
+                                  data: { turbo_frame: "modal" } do %>
+                        <p class="appointment-card__time"><%= appointment.starts_at.in_time_zone.strftime("%-I:%M %p") %></p>
+                        <strong><%= appointment.customer.display_name %></strong>
+                        <p><%= appointment.job.title %></p>
+
+                        <% if appointment.location.present? %>
+                          <p class="appointment-card__location"><%= appointment.location %></p>
+                        <% end %>
+
+                        <div class="appointment-card__status">
+                          <%= status_badge(appointment.status) %>
+                        </div>
+                      <% end %>
+                    <% end %>
+                  </div>
+                </article>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      </section>
+
+      <aside class="appointments-sidecar">
+        <section class="panel appointments-agenda">
+          <div class="panel__header">
+            <div>
+              <p class="eyebrow">Up next</p>
+              <h3>Upcoming appointments</h3>
+            </div>
+          </div>
+
+          <% if @upcoming_appointments.any? %>
+            <div class="appointments-agenda__list">
+              <% @upcoming_appointments.each do |appointment| %>
+                <%= link_to workspace_appointment_path(workspace_slug: current_workspace.slug, id: appointment),
+                            class: "agenda-item agenda-item--link",
+                            data: { turbo_frame: "modal" } do %>
+                  <p class="agenda-item__time"><%= appointment.starts_at.in_time_zone.strftime("%a, %b %-d · %-I:%M %p") %></p>
+                  <strong><%= appointment.customer.display_name %></strong>
+                  <p><%= appointment.job.title %></p>
+                  <div class="agenda-item__status"><%= status_badge(appointment.status) %></div>
+                <% end %>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="empty-state">
+              <h3>No upcoming appointments</h3>
+              <p>Add the next commitment to start filling the calendar.</p>
+            </div>
+          <% end %>
+        </section>
+
+        <section class="panel appointments-agenda">
+          <div class="panel__header">
+            <div>
+              <p class="eyebrow">Recent outcomes</p>
+              <h3>Follow-up snapshot</h3>
+            </div>
+          </div>
+
+          <% if @recent_appointments.any? %>
+            <div class="appointments-agenda__list">
+              <% @recent_appointments.each do |appointment| %>
+                <%= link_to workspace_appointment_path(workspace_slug: current_workspace.slug, id: appointment),
+                            class: "agenda-item agenda-item--compact agenda-item--link",
+                            data: { turbo_frame: "modal" } do %>
+                  <p class="agenda-item__time"><%= appointment.starts_at.in_time_zone.strftime("%a, %b %-d · %-I:%M %p") %></p>
+                  <strong><%= appointment.customer.display_name %></strong>
+                  <p><%= appointment.job.title %></p>
+                  <div class="agenda-item__status"><%= status_badge(appointment.status) %></div>
+                <% end %>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="empty-state">
+              <h3>No recent outcomes</h3>
+              <p>Completed, cancelled, and no-show appointments will collect here once they land.</p>
+            </div>
+          <% end %>
+        </section>
+      </aside>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,20 @@
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag "modal" do %>
+    <%= render "shared/modal",
+               eyebrow: "Invoices",
+               title: @invoice.number,
+               description: @invoice.customer.display_name do %>
+      <%= render "details" %>
+    <% end %>
+  <% end %>
+<% else %>
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Invoices</p>
+      <h1><%= @invoice.number %></h1>
+      <p><%= @invoice.customer.display_name %></p>
+    </div>
+  </section>
+
+  <%= render "details" %>
+<% end %>

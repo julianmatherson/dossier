@@ -1,68 +1,136 @@
-<section class="marketing-hero">
-  <div class="marketing-hero__content">
-    <div class="brand-hero">
-      <%= image_tag "dossier-logo.png", alt: "Dossier logo", class: "brand-hero__logo" %>
+<div class="public-page public-page--home">
+  <%= render "shared/public_nav" %>
+
+  <section class="hero-grid">
+    <article class="hero-card hero-card--lead">
+      <div class="brand-chip">
+        <%= image_tag "dossier-mark.png", alt: "", class: "brand-chip__mark" %>
+        <span>Structured evidence for service operators</span>
+      </div>
+      <p class="eyebrow">Operational proof for serious service teams</p>
+      <h1>The operating record for approvals, deposits, delivery, and recovery.</h1>
+      <p class="lede">
+        Dossier gives service businesses one defensible workspace for commitments, money,
+        follow-through, and proof. The timeline stays useful before, during, and after the work.
+      </p>
+      <div class="hero-actions">
+        <%= link_to(user_signed_in? ? "Open dashboard" : "Start your workspace", user_signed_in? ? dashboard_path : new_user_registration_path, class: "button") %>
+        <%= link_to(user_signed_in? ? "View pricing" : "Sign in", user_signed_in? ? pricing_path : new_user_session_path, class: "button button--ghost") %>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="metric-chip">
+          <strong>Capture</strong>
+          <span>Approvals, deposits, and confirmations from one record.</span>
+        </div>
+        <div class="metric-chip">
+          <strong>Protect</strong>
+          <span>Policy acknowledgments stay tied to the underlying job.</span>
+        </div>
+        <div class="metric-chip">
+          <strong>Recover</strong>
+          <span>Failed payments and overdue invoices surface early.</span>
+        </div>
+        <div class="metric-chip">
+          <strong>Reuse</strong>
+          <span>Testimonials and evidence packets come from the same history.</span>
+        </div>
+      </div>
+    </article>
+
+    <div class="hero-stack">
+      <article class="hero-panel hero-panel--timeline">
+        <p class="eyebrow">Timeline-first workspace</p>
+        <h2>One record holds the promise and the proof.</h2>
+
+        <div class="timeline-preview">
+          <div class="timeline-preview__item">
+            <span class="timeline-preview__stamp">Deposit requested</span>
+            <strong>Action link sent and written to the ledger.</strong>
+            <p>No chasing screenshots or inbox archaeology.</p>
+          </div>
+          <div class="timeline-preview__item">
+            <span class="timeline-preview__stamp">Appointment confirmed</span>
+            <strong>Policies and confirmations sit beside the job.</strong>
+            <p>Operators can see what was acknowledged before the work starts.</p>
+          </div>
+          <div class="timeline-preview__item">
+            <span class="timeline-preview__stamp">Invoice at risk</span>
+            <strong>Recovery work starts from the same customer history.</strong>
+            <p>Payment attempts, disputes, and case notes stay connected.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="hero-panel hero-panel--aside">
+        <p class="eyebrow">What operators get</p>
+        <ul class="hero-list">
+          <li>Customers, jobs, appointments, invoices, and events all scoped to the workspace.</li>
+          <li>Action links for deposits, confirmations, and acknowledgments without bolt-on clutter.</li>
+          <li>Evidence packets and testimonial requests ready when the work needs to be defended or reused.</li>
+        </ul>
+      </article>
     </div>
-    <p class="eyebrow">Proof for every promise</p>
-    <h1>Operational proof, protection, and recovery for service businesses.</h1>
-    <p class="lede">
-      Dossier gives small teams a defensible record of approvals, deposits, fulfillment,
-      disputes, recoveries, and customer praise without turning the business into a paperwork machine.
-    </p>
-    <div class="hero-actions">
-      <%= link_to(user_signed_in? ? "Open dashboard" : "Sign in", user_signed_in? ? dashboard_path : new_user_session_path, class: "button") %>
+  </section>
+
+  <section class="marketing-section marketing-section--spacious">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Platform</p>
+        <h2>Built around how service businesses actually lose and recover money.</h2>
+      </div>
+      <p class="section-note">Dossier keeps the customer record, the money record, and the proof record in the same operating surface.</p>
+    </div>
+
+    <div class="feature-grid feature-grid--marketing">
+      <% @features.each do |key, feature| %>
+        <article class="feature-card feature-card--marketing">
+          <p class="eyebrow"><%= feature[:title] %></p>
+          <h3><%= feature[:headline] %></h3>
+          <p><%= feature[:body] %></p>
+          <ul class="feature-points">
+            <% feature[:bullets].first(2).each do |bullet| %>
+              <li><%= bullet %></li>
+            <% end %>
+          </ul>
+          <%= link_to "Explore #{feature[:title]}", platform_feature_path(key), class: "inline-link" %>
+        </article>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="marketing-section marketing-section--spacious">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Why Dossier</p>
+        <h2>From small biz to big deal, with evidence that still reads clearly under pressure.</h2>
+      </div>
+    </div>
+
+    <div class="pillars-grid pillars-grid--contrast">
+      <article class="pillar-card pillar-card--dark">
+        <h3>Timeline-first</h3>
+        <p>Every workflow centers on a structured, append-only ledger of customer actions instead of scattered notes and loose screenshots.</p>
+      </article>
+      <article class="pillar-card">
+        <h3>Protection-ready</h3>
+        <p>Deposits, confirmations, and policy acknowledgments are modeled as first-class records and signed links from day one.</p>
+      </article>
+      <article class="pillar-card">
+        <h3>Recovery-minded</h3>
+        <p>Failed payments, overdue invoices, disputes, and case follow-up stay attached to the same underlying work history.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="cta-banner">
+    <div>
+      <p class="eyebrow">Start clean</p>
+      <h2>Stand up a serious workspace before the next missed deposit or overdue invoice becomes a story.</h2>
+    </div>
+    <div class="page-actions">
+      <%= link_to(user_signed_in? ? "Open dashboard" : "Create account", user_signed_in? ? dashboard_path : new_user_registration_path, class: "button") %>
       <%= link_to "View pricing", pricing_path, class: "button button--ghost" %>
     </div>
-  </div>
-
-  <div class="marketing-hero__panel">
-    <div class="mock-card">
-      <p class="eyebrow">Timeline-first workspace</p>
-      <h2>One record for approvals, payments, fulfillment, and disputes.</h2>
-      <ul class="mock-list">
-        <li>Action links for deposits, confirmations, and acknowledgments</li>
-        <li>Recovery queue for failed payments and overdue invoices</li>
-        <li>Evidence packets and testimonial capture from the same workspace</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section class="marketing-section">
-  <div class="section-heading">
-    <p class="eyebrow">Modules</p>
-    <h2>Built around the way service businesses actually lose and recover money.</h2>
-  </div>
-
-  <div class="feature-grid">
-    <% @features.each do |key, feature| %>
-      <article class="feature-card">
-        <p class="eyebrow"><%= feature[:title] %></p>
-        <h3><%= feature[:headline] %></h3>
-        <p><%= feature[:body] %></p>
-        <%= link_to "Explore #{feature[:title]}", platform_feature_path(key), class: "inline-link" %>
-      </article>
-    <% end %>
-  </div>
-</section>
-
-<section class="marketing-section marketing-section--stacked">
-  <div class="section-heading">
-    <p class="eyebrow">Why Dossier</p>
-    <h2>From small biz to big deal, with evidence that holds up.</h2>
-  </div>
-  <div class="pillars-grid">
-    <article class="pillar-card">
-      <h3>Timeline-first</h3>
-      <p>Every workflow centers on a structured ledger of customer actions instead of scattered notes and screenshots.</p>
-    </article>
-    <article class="pillar-card">
-      <h3>Protection-ready</h3>
-      <p>Deposits, confirmations, and policy acknowledgments are modeled as first-class records and signed links.</p>
-    </article>
-    <article class="pillar-card">
-      <h3>Recovery-minded</h3>
-      <p>Failed payments, overdue invoices, and case follow-up live next to the underlying work history.</p>
-    </article>
-  </div>
-</section>
+  </section>
+</div>

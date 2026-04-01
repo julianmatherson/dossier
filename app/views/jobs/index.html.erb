@@ -11,7 +11,7 @@
 <section class="panel">
   <div class="stack-list">
     <% @jobs.each do |job| %>
-      <%= link_to workspace_job_path(workspace_slug: current_workspace.slug, id: job.id), class: "list-row list-row--link" do %>
+      <%= link_to workspace_job_path(workspace_slug: current_workspace.slug, id: job.id), class: "list-row list-row--link", data: modal_link_data do %>
         <div>
           <strong><%= job.title %></strong>
           <p><%= job.customer.display_name %></p>

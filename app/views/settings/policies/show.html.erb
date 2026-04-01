@@ -1,0 +1,20 @@
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag "modal" do %>
+    <%= render "shared/modal",
+               eyebrow: "Settings",
+               title: @policy_template.name,
+               description: @policy_template.category.humanize do %>
+      <%= render "details" %>
+    <% end %>
+  <% end %>
+<% else %>
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Settings</p>
+      <h1><%= @policy_template.name %></h1>
+      <p><%= @policy_template.category.humanize %> policy template</p>
+    </div>
+  </section>
+
+  <%= render "details" %>
+<% end %>

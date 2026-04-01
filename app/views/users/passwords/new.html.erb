@@ -1,0 +1,47 @@
+<% content_for :title, "Reset Password | Dossier" %>
+
+<div class="public-page public-page--auth">
+  <%= render "shared/public_nav" %>
+
+  <section class="auth-shell auth-shell--password">
+    <article class="auth-story auth-story--dark">
+      <p class="eyebrow">Reset access</p>
+      <h1>Send a reset link and get back to the workspace without losing the record.</h1>
+      <p class="lede">Dossier will email a password reset link to the account tied to the workspace.</p>
+    </article>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <%= image_tag "dossier-mark.png", alt: "", class: "auth-card__mark" %>
+        <p class="eyebrow">Password reset</p>
+        <h2>Email the recovery link.</h2>
+
+        <% if resource.errors.any? %>
+          <div class="form-errors">
+            <h3>Fix the highlighted fields</h3>
+            <ul>
+              <% resource.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post, class: "auth-form" }) do |form| %>
+          <label class="auth-field">
+            <span>Email</span>
+            <%= form.email_field :email, autofocus: true, autocomplete: "email" %>
+          </label>
+
+          <div class="form-actions">
+            <%= form.submit "Send reset link", class: "button button--full" %>
+          </div>
+        <% end %>
+
+        <div class="auth-links">
+          <%= link_to "Back to log in", new_user_session_path, class: "inline-link" %>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

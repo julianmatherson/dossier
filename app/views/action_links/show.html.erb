@@ -1,6 +1,6 @@
 <section class="public-shell">
   <div class="public-card">
-    <%= image_tag "dossier-logo.png", alt: "Dossier logo", class: "public-card__logo" %>
+    <%= image_tag "dossier-wordmark.png", alt: "Dossier", class: "public-card__logo" %>
     <p class="eyebrow">Secure customer action</p>
     <h1><%= @action_link.action_type.humanize %></h1>
     <p>This signed link is tied to the Dossier event ledger and can be completed once unless it expires first.</p>
@@ -14,6 +14,11 @@
       <div class="empty-state">
         <h3>Action already recorded</h3>
         <p>This link has already been completed and written to the timeline.</p>
+      </div>
+    <% elsif @action_link.cancelled? %>
+      <div class="empty-state">
+        <h3>Link cancelled</h3>
+        <p>This action link is no longer active. The operator will need to issue a fresh link.</p>
       </div>
     <% elsif @action_link.past_expiry? %>
       <div class="empty-state">

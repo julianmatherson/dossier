@@ -1,0 +1,22 @@
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag "modal" do %>
+    <%= render "shared/modal",
+               eyebrow: "Appointments",
+               title: "Edit appointment",
+               description: "#{@appointment.customer.display_name} · #{@appointment.job.title}" do %>
+      <%= render "form", appointment: @appointment %>
+    <% end %>
+  <% end %>
+<% else %>
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Appointments</p>
+      <h1>Edit appointment</h1>
+      <p><%= @appointment.customer.display_name %> · <%= @appointment.job.title %></p>
+    </div>
+  </section>
+
+  <section class="panel panel--form">
+    <%= render "form", appointment: @appointment %>
+  </section>
+<% end %>

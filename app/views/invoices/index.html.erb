@@ -6,26 +6,18 @@
 </section>
 
 <section class="panel">
-  <div class="table-shell">
-    <table>
-      <thead>
-        <tr>
-          <th>Invoice</th>
-          <th>Customer</th>
-          <th>Status</th>
-          <th>Balance</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @invoices.each do |invoice| %>
-          <tr>
-            <td><%= invoice.number %></td>
-            <td><%= invoice.customer.display_name %></td>
-            <td><%= status_badge(invoice.status) %></td>
-            <td><%= money_cents(invoice.balance_cents) %></td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
+  <div class="stack-list">
+    <% @invoices.each do |invoice| %>
+      <%= link_to workspace_invoice_path(workspace_slug: current_workspace.slug, id: invoice), class: "list-row list-row--link", data: modal_link_data do %>
+        <div>
+          <strong><%= invoice.number %></strong>
+          <p><%= invoice.customer.display_name %></p>
+        </div>
+        <div class="list-row__meta">
+          <%= status_badge(invoice.status) %>
+          <span><%= money_cents(invoice.balance_cents) %></span>
+        </div>
+      <% end %>
+    <% end %>
   </div>
 </section>

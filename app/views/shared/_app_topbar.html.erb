@@ -1,0 +1,21 @@
+<header class="app-topbar">
+  <div class="app-topbar__brand">
+    <%= link_to dashboard_path, class: "app-topbar__brand-link" do %>
+      <%= image_tag "dossier-wordmark.png", alt: "Dossier", class: "app-topbar__logo" %>
+    <% end %>
+  </div>
+
+  <div class="app-topbar__workspace">
+    <p class="app-topbar__workspace-name"><strong><%= current_workspace.name %></strong></p>
+  </div>
+
+  <div class="app-topbar__actions">
+    <% if page_tutorial_for.present? %>
+      <button type="button" class="button button--ghost app-topbar__button app-topbar__button--guide" data-action="click->page-tutorial#show">
+        Page guide
+      </button>
+    <% end %>
+
+    <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "button app-topbar__button app-topbar__button--signout" %>
+  </div>
+</header>

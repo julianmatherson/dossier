@@ -1,0 +1,102 @@
+<% delete_form_data = { turbo_confirm: "Delete this testimonial request?" } %>
+<% delete_form_data[:turbo_frame] = "_top" if turbo_frame_request? %>
+<% edit_link_data = turbo_frame_request? ? modal_link_data : {} %>
+
+<div class="page-actions record-actions">
+  <% if turbo_frame_request? %>
+    <%= link_to "Open page", workspace_testimonial_request_path(workspace_slug: current_workspace.slug, id: @testimonial_request), class: "button button--ghost", data: { turbo_frame: "_top" } %>
+  <% end %>
+  <%= link_to edit_workspace_testimonial_request_path(workspace_slug: current_workspace.slug, id: @testimonial_request), class: "icon-action icon-action--edit", data: edit_link_data, aria: { label: "Edit request" }, title: "Edit request" do %>
+    <%= action_icon(:edit) %>
+    <span class="sr-only">Edit request</span>
+  <% end %>
+  <%= button_to workspace_testimonial_request_path(workspace_slug: current_workspace.slug, id: @testimonial_request), method: :delete, class: "icon-action icon-action--danger", form: { data: delete_form_data }, aria: { label: "Delete request" }, title: "Delete request" do %>
+    <%= action_icon(:trash) %>
+    <span class="sr-only">Delete request</span>
+  <% end %>
+</div>
+
+<section class="content-grid">
+  <article class="panel">
+    <div class="panel__header">
+      <div>
+        <p class="eyebrow">Request</p>
+        <h2>Follow-up details</h2>
+      </div>
+      <%= status_badge(@testimonial_request.status) %>
+    </div>
+
+    <div class="details-grid">
+      <div>
+        <strong>Customer</strong>
+        <span><%= link_to @testimonial_request.customer.display_name, workspace_customer_path(workspace_slug: current_workspace.slug, id: @testimonial_request.customer), class: "inline-link", data: modal_link_data %></span>
+      </div>
+      <div>
+        <strong>Delivery</strong>
+        <span><%= @testimonial_request.delivery_channel.humanize %></span>
+      </div>
+      <div>
+        <strong>Requested</strong>
+        <span><%= @testimonial_request.requested_at.present? ? l(@testimonial_request.requested_at, format: :long) : "Not sent" %></span>
+      </div>
+      <div>
+        <strong>Completed</strong>
+        <span><%= @testimonial_request.completed_at.present? ? l(@testimonial_request.completed_at, format: :long) : "Pending" %></span>
+      </div>
+      <div>
+        <strong>Expires</strong>
+        <span><%= @testimonial_request.expires_at.present? ? l(@testimonial_request.expires_at, format: :long) : "No expiration" %></span>
+      </div>
+      <div>
+        <strong>Token</strong>
+        <span class="monospace"><%= @testimonial_request.token %></span>
+      </div>
+      <div>
+        <strong>Public link</strong>
+        <span><%= link_to testimonial_submission_url(@testimonial_request.token), testimonial_submission_url(@testimonial_request.token), target: "_blank", rel: "noreferrer", class: "inline-link" %></span>
+      </div>
+      <div>
+        <strong>Related testimonial</strong>
+        <span>
+          <% if @testimonial_request.testimonial.present? %>
+            <%= link_to "Open testimonial", workspace_testimonial_path(workspace_slug: current_workspace.slug, id: @testimonial_request.testimonial), class: "inline-link", data: modal_link_data %>
+          <% else %>
+            Not submitted
+          <% end %>
+        </span>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel__header">
+      <div>
+        <p class="eyebrow">Attachments</p>
+        <h2>Linked work</h2>
+      </div>
+    </div>
+
+    <div class="details-grid">
+      <div>
+        <strong>Job</strong>
+        <span>
+          <% if @testimonial_request.job.present? %>
+            <%= link_to @testimonial_request.job.title, workspace_job_path(workspace_slug: current_workspace.slug, id: @testimonial_request.job), class: "inline-link", data: modal_link_data %>
+          <% else %>
+            No job linked
+          <% end %>
+        </span>
+      </div>
+      <div>
+        <strong>Appointment</strong>
+        <span>
+          <% if @testimonial_request.appointment.present? %>
+            <%= link_to l(@testimonial_request.appointment.starts_at, format: :short), workspace_appointment_path(workspace_slug: current_workspace.slug, id: @testimonial_request.appointment), class: "inline-link", data: modal_link_data %>
+          <% else %>
+            No appointment linked
+          <% end %>
+        </span>
+      </div>
+    </div>
+  </article>
+</section>

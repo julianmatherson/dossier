@@ -1,0 +1,68 @@
+<% content_for :title, "Log in | Dossier" %>
+
+<div class="public-page public-page--auth">
+  <%= render "shared/public_nav" %>
+
+  <section class="auth-shell">
+    <article class="auth-story auth-story--dark">
+      <p class="eyebrow">Return to the record</p>
+      <h1>Pick up the workspace that tracks commitments, money, and proof in one place.</h1>
+      <p class="lede">
+        Dossier keeps the approval trail, the fulfillment trail, and the recovery trail connected.
+        Logging in should feel like returning to the same source of truth, not a generic admin panel.
+      </p>
+
+      <div class="auth-proof-grid">
+        <article class="auth-proof-card">
+          <strong>Deposits and confirmations</strong>
+          <p>Action links and acknowledgments stay attached to the work that created them.</p>
+        </article>
+        <article class="auth-proof-card">
+          <strong>Recovery visibility</strong>
+          <p>Failed payments and overdue invoices surface before they disappear into email threads.</p>
+        </article>
+        <article class="auth-proof-card">
+          <strong>Reusable proof</strong>
+          <p>Evidence packets and testimonial permissions come from the same customer history.</p>
+        </article>
+      </div>
+    </article>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <%= image_tag "dossier-mark.png", alt: "", class: "auth-card__mark" %>
+        <p class="eyebrow">Log in</p>
+        <h2>Back to work.</h2>
+        <p class="auth-card__intro">Use the owner or operator account tied to your workspace.</p>
+
+        <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "auth-form" }) do |form| %>
+          <label class="auth-field">
+            <span>Email</span>
+            <%= form.email_field :email, autofocus: true, autocomplete: "email" %>
+          </label>
+
+          <label class="auth-field">
+            <span>Password</span>
+            <%= form.password_field :password, autocomplete: "current-password" %>
+          </label>
+
+          <% if devise_mapping.rememberable? %>
+            <label class="auth-checkbox">
+              <%= form.check_box :remember_me %>
+              <span>Keep me signed in on this device</span>
+            </label>
+          <% end %>
+
+          <div class="form-actions">
+            <%= form.submit "Log in", class: "button button--full" %>
+          </div>
+        <% end %>
+
+        <div class="auth-links">
+          <%= link_to "Create a workspace", new_user_registration_path, class: "inline-link" %>
+          <%= link_to "Forgot your password?", new_password_path(resource_name), class: "inline-link" %>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

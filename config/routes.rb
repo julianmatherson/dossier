@@ -1,7 +1,7 @@
 require "sidekiq/web"
 
 Rails.application.routes.draw do
-  devise_for :users
+  devise_for :users, controllers: { registrations: "users/registrations" }
 
   authenticated :user, ->(user) { user.admin? || user.owner? } do
     mount Sidekiq::Web => "/ops/sidekiq"
@@ -20,18 +20,19 @@ Rails.application.routes.draw do
   resource :dashboard, only: :show, controller: :dashboard
 
   scope "w/:workspace_slug", as: :workspace do
-    resources :customers, only: [ :index, :show, :new, :create ] do
+    resources :customers, only: [ :index, :show, :new, :create, :edit, :update, :destroy ] do
       resource :evidence_packet, only: :show
     end
-    resources :jobs, only: [ :index, :show, :new, :create ]
-    resources :appointments, only: [ :index, :new, :create ]
-    resources :invoices, only: :index
-    resources :recovery_sequences, path: "recovery-queue", only: :index
-    resources :case_records, path: "cases", only: :index
-    resources :testimonials, only: :index
+    resources :jobs, only: [ :index, :show, :new, :create, :edit, :update, :destroy ]
+    resources :appointments, only: [ :index, :show, :new, :create, :edit, :update, :destroy ]
+    resources :invoices, only: [ :index, :show, :edit, :update, :destroy ]
+    resources :recovery_sequences, path: "recovery-queue", only: [ :index, :show, :edit, :update, :destroy ]
+    resources :case_records, path: "cases", only: [ :index, :show, :edit, :update, :destroy ]
+    resources :testimonials, only: [ :index, :show, :edit, :update, :destroy ]
+    resources :testimonial_requests, path: "testimonial-requests", only: [ :show, :edit, :update, :destroy ]
 
     namespace :settings do
-      resources :policies, only: :index
+      resources :policies, only: [ :index, :show, :edit, :update, :destroy ]
       resources :integrations, only: :index
     end
   end

@@ -1,13 +1,18 @@
 class JobsController < AuthenticatedController
-  before_action :set_job, only: :show
+  require_workspace_permission :jobs
+
+  before_action :set_job, only: [ :show, :edit, :update, :destroy ]
 
   def index
     @jobs = current_workspace.jobs.includes(:customer, :appointments).order(created_at: :desc)
   end
 
   def show
-    @appointments = @job.appointments.order(:starts_at)
-    @events = current_workspace.events.where(subject: @job).recent_first.limit(12)
+    @appointments = workspace_permission?(:appointments) ? @job.appointments.order(:starts_at) : Appointment.none
+    @events = visible_workspace_events.where(subject: @job).recent_first.limit(12)
+  end
+
+  def edit
   end
 
   def new
@@ -18,7 +23,7 @@ class JobsController < AuthenticatedController
     @job = current_workspace.jobs.new(job_params.merge(owner: current_user))
 
     if @job.save
-      AuditEntry.create!(workspace: current_workspace, user: current_user, auditable: @job, action: "job_created", changes_jsonb: @job.attributes)
+      record_audit!(auditable: @job, action: "job_created", changes: @job.attributes)
       EventWriter.call(
         workspace: current_workspace,
         event_type: "quote_sent",
@@ -30,6 +35,22 @@ class JobsController < AuthenticatedController
     else
       render :new, status: :unprocessable_entity
     end
+  end
+
+  def update
+    if @job.update(job_params)
+      record_audit!(auditable: @job, action: "job_updated", changes: @job.saved_changes) if @job.saved_changes.present?
+      redirect_to workspace_job_path(workspace_slug: current_workspace.slug, id: @job.id), notice: "Job updated."
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    snapshot = @job.attributes
+    @job.destroy!
+    record_audit!(auditable: @job, action: "job_deleted", changes: snapshot)
+    redirect_to workspace_jobs_path(workspace_slug: current_workspace.slug), notice: "Job deleted."
   end
 
   private

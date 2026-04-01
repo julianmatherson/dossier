@@ -1,0 +1,15 @@
+<nav class="public-nav">
+  <%= link_to root_path, class: "public-nav__brand" do %>
+    <%= image_tag "dossier-wordmark.png", alt: "Dossier", class: "public-nav__logo" %>
+  <% end %>
+
+  <div class="public-nav__links">
+    <%= link_to "Pricing", pricing_path, class: "public-nav__link" %>
+    <% if user_signed_in? %>
+      <%= link_to "Dashboard", dashboard_path, class: "button button--ghost" %>
+    <% else %>
+      <%= link_to "Sign in", new_user_session_path, class: "public-nav__link" %>
+      <%= link_to "Create account", new_user_registration_path, class: "button" %>
+    <% end %>
+  </div>
+</nav>

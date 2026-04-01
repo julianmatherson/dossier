@@ -1,30 +1,42 @@
 <section class="public-shell">
   <div class="public-card public-card--wide">
-    <%= image_tag "dossier-logo.png", alt: "Dossier logo", class: "public-card__logo" %>
+    <%= image_tag "dossier-wordmark.png", alt: "Dossier", class: "public-card__logo" %>
     <p class="eyebrow">Customer feedback</p>
     <h1>Share your experience with <%= @testimonial_request.customer.display_name %></h1>
     <p>Use text or video. The submission is stored in Dossier so the operator can review permissions and reuse approved proof later.</p>
 
-    <%= form_with model: @testimonial, url: testimonial_submission_path(@testimonial_request.token), class: "form-grid" do |form| %>
-      <label>
-        <span>Format</span>
-        <%= form.select :media_type, Testimonial.media_types.keys.map { |value| [value.humanize, value] } %>
-      </label>
-      <label>
-        <span>Permission</span>
-        <%= form.select :permission_status, Testimonial.permission_statuses.keys.map { |value| [value.humanize, value] } %>
-      </label>
-      <label class="form-grid__full">
-        <span>Quote</span>
-        <%= form.text_area :quote_text, rows: 6 %>
-      </label>
-      <label class="form-grid__full">
-        <span>Video URL (optional)</span>
-        <%= form.url_field :video_url %>
-      </label>
-      <div class="form-actions form-grid__full">
-        <%= form.submit "Submit testimonial", class: "button" %>
+    <% if @submission_state == :expired %>
+      <div class="empty-state">
+        <h3>Submission link expired</h3>
+        <p>This request is no longer accepting feedback. The operator will need to issue a fresh link.</p>
       </div>
+    <% elsif @submission_state == :submitted %>
+      <div class="empty-state">
+        <h3>Testimonial already recorded</h3>
+        <p>This submission link has already been used and can’t be edited again from the public page.</p>
+      </div>
+    <% else %>
+      <%= form_with model: @testimonial, url: testimonial_submission_path(@testimonial_request.token), class: "form-grid" do |form| %>
+        <label>
+          <span>Format</span>
+          <%= form.select :media_type, Testimonial.media_types.keys.map { |value| [value.humanize, value] } %>
+        </label>
+        <label>
+          <span>Permission</span>
+          <%= form.select :permission_status, Testimonial.permission_statuses.keys.map { |value| [value.humanize, value] } %>
+        </label>
+        <label class="form-grid__full">
+          <span>Quote</span>
+          <%= form.text_area :quote_text, rows: 6 %>
+        </label>
+        <label class="form-grid__full">
+          <span>Video URL (optional)</span>
+          <%= form.url_field :video_url %>
+        </label>
+        <div class="form-actions form-grid__full">
+          <%= form.submit "Submit testimonial", class: "button" %>
+        </div>
+      <% end %>
     <% end %>
   </div>
 </section>

@@ -1,0 +1,24 @@
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag "modal" do %>
+    <%= render "shared/modal",
+               eyebrow: "Appointments",
+               title: @appointment.customer.display_name,
+               description: @appointment.job.title do %>
+      <%= render "details" %>
+    <% end %>
+  <% end %>
+<% else %>
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Appointments</p>
+      <h1><%= @appointment.customer.display_name %></h1>
+      <p><%= @appointment.job.title %></p>
+    </div>
+
+    <div class="page-actions">
+      <%= link_to "Back to calendar", workspace_appointments_path(workspace_slug: current_workspace.slug), class: "button button--ghost" %>
+    </div>
+  </section>
+
+  <%= render "details" %>
+<% end %>

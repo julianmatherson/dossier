@@ -4,28 +4,47 @@
     <h1><%= @workspace.name %></h1>
     <p>Timeline-first operating record for approvals, fulfillment, recovery, and trust assets.</p>
   </div>
-  <div class="page-actions">
-    <%= link_to "New customer", new_workspace_customer_path(workspace_slug: current_workspace.slug), class: "button" %>
-    <%= link_to "New job", new_workspace_job_path(workspace_slug: current_workspace.slug), class: "button button--ghost" %>
-  </div>
+  <% if workspace_permission?(:customers) || workspace_permission?(:jobs) %>
+    <div class="page-actions">
+      <% if workspace_permission?(:customers) %>
+        <%= link_to "New customer", new_workspace_customer_path(workspace_slug: current_workspace.slug), class: "button" %>
+      <% end %>
+      <% if workspace_permission?(:jobs) %>
+        <%= link_to "New job", new_workspace_job_path(workspace_slug: current_workspace.slug), class: "button button--ghost" %>
+      <% end %>
+    </div>
+  <% end %>
 </section>
 
 <section class="stats-grid">
-  <article class="stat-card">
-    <p class="eyebrow">Customers</p>
-    <h2><%= @workspace.customers.count %></h2>
-    <p>Tracked contacts and client organizations.</p>
-  </article>
-  <article class="stat-card">
-    <p class="eyebrow">Open jobs</p>
-    <h2><%= @workspace.jobs.where(status: %w[draft scheduled in_progress]).count %></h2>
-    <p>Jobs still being quoted, scheduled, or delivered.</p>
-  </article>
-  <article class="stat-card">
-    <p class="eyebrow">At-risk invoices</p>
-    <h2><%= @at_risk_invoices.count %></h2>
-    <p>Overdue or uncollectible balances needing attention.</p>
-  </article>
+  <% if workspace_permission?(:customers) %>
+    <article class="stat-card">
+      <p class="eyebrow">Customers</p>
+      <h2><%= @customer_count %></h2>
+      <p>Tracked contacts and client organizations.</p>
+    </article>
+  <% end %>
+  <% if workspace_permission?(:jobs) %>
+    <article class="stat-card">
+      <p class="eyebrow">Open jobs</p>
+      <h2><%= @open_job_count %></h2>
+      <p>Jobs still being quoted, scheduled, or delivered.</p>
+    </article>
+  <% end %>
+  <% if workspace_permission?(:appointments) %>
+    <article class="stat-card">
+      <p class="eyebrow">Upcoming appointments</p>
+      <h2><%= @upcoming_appointment_count %></h2>
+      <p>Customer commitments that still need to be fulfilled.</p>
+    </article>
+  <% end %>
+  <% if workspace_permission?(:invoices) %>
+    <article class="stat-card">
+      <p class="eyebrow">At-risk invoices</p>
+      <h2><%= @at_risk_invoices.count %></h2>
+      <p>Overdue or uncollectible balances needing attention.</p>
+    </article>
+  <% end %>
   <article class="stat-card">
     <p class="eyebrow">Recent proof events</p>
     <h2><%= @recent_events.count %></h2>
@@ -33,78 +52,90 @@
   </article>
 </section>
 
-<section class="content-grid">
-  <article class="panel">
-    <div class="panel__header">
-      <div>
-        <p class="eyebrow">Upcoming appointments</p>
-        <h2>Next customer commitments</h2>
-      </div>
-      <%= link_to "Add appointment", new_workspace_appointment_path(workspace_slug: current_workspace.slug), class: "inline-link" %>
-    </div>
-    <% if @upcoming_appointments.any? %>
-      <div class="stack-list">
-        <% @upcoming_appointments.each do |appointment| %>
-          <div class="list-row">
-            <div>
-              <strong><%= appointment.customer.display_name %></strong>
-              <p><%= appointment.job.title %></p>
-            </div>
-            <div class="list-row__meta">
-              <%= status_badge(appointment.status) %>
-              <span><%= l(appointment.starts_at, format: :long) %></span>
-            </div>
+<% if workspace_permission?(:appointments) || workspace_permission?(:recovery) || workspace_permission?(:invoices) %>
+  <section class="content-grid">
+    <% if workspace_permission?(:appointments) %>
+      <article class="panel">
+        <div class="panel__header">
+          <div>
+            <p class="eyebrow">Upcoming appointments</p>
+            <h2>Next customer commitments</h2>
+          </div>
+          <%= link_to "Add appointment", new_workspace_appointment_path(workspace_slug: current_workspace.slug), class: "inline-link" %>
+        </div>
+        <% if @upcoming_appointments.any? %>
+          <div class="stack-list">
+            <% @upcoming_appointments.each do |appointment| %>
+              <%= link_to workspace_appointment_path(workspace_slug: current_workspace.slug, id: appointment), class: "list-row list-row--link", data: modal_link_data do %>
+                <div>
+                  <strong><%= appointment.customer.display_name %></strong>
+                  <p><%= appointment.job.title %></p>
+                </div>
+                <div class="list-row__meta">
+                  <%= status_badge(appointment.status) %>
+                  <span><%= l(appointment.starts_at, format: :long) %></span>
+                </div>
+              <% end %>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="empty-state">
+            <h3>No appointments scheduled</h3>
+            <p>Create an appointment to start populating confirmations and no-show history.</p>
           </div>
         <% end %>
-      </div>
-    <% else %>
-      <div class="empty-state">
-        <h3>No appointments scheduled</h3>
-        <p>Create an appointment to start populating confirmations and no-show history.</p>
-      </div>
+      </article>
     <% end %>
-  </article>
 
-  <article class="panel">
-    <div class="panel__header">
-      <div>
-        <p class="eyebrow">Recovery queue</p>
-        <h2>Revenue at risk</h2>
-      </div>
-      <%= link_to "View queue", workspace_recovery_sequences_path(workspace_slug: current_workspace.slug), class: "inline-link" %>
-    </div>
-    <% if @active_sequences.any? || @at_risk_invoices.any? %>
-      <div class="stack-list">
-        <% @active_sequences.each do |sequence| %>
-          <div class="list-row">
-            <div>
-              <strong><%= sequence.sequence_type.humanize %></strong>
-              <p><%= sequence.subject_type.to_s.humanize.presence || "General workflow" %></p>
-            </div>
-            <div class="list-row__meta"><%= status_badge(sequence.status) %></div>
+    <% if workspace_permission?(:recovery) || workspace_permission?(:invoices) %>
+      <article class="panel">
+        <div class="panel__header">
+          <div>
+            <p class="eyebrow">Recovery queue</p>
+            <h2>Revenue at risk</h2>
+          </div>
+          <% if workspace_permission?(:recovery) %>
+            <%= link_to "View queue", workspace_recovery_sequences_path(workspace_slug: current_workspace.slug), class: "inline-link" %>
+          <% end %>
+        </div>
+        <% if @active_sequences.any? || @at_risk_invoices.any? %>
+          <div class="stack-list">
+            <% if workspace_permission?(:recovery) %>
+              <% @active_sequences.each do |sequence| %>
+                <%= link_to workspace_recovery_sequence_path(workspace_slug: current_workspace.slug, id: sequence), class: "list-row list-row--link", data: modal_link_data do %>
+                  <div>
+                    <strong><%= sequence.sequence_type.humanize %></strong>
+                    <p><%= sequence.subject_type.to_s.humanize.presence || "General workflow" %></p>
+                  </div>
+                  <div class="list-row__meta"><%= status_badge(sequence.status) %></div>
+                <% end %>
+              <% end %>
+            <% end %>
+            <% if workspace_permission?(:invoices) %>
+              <% @at_risk_invoices.each do |invoice| %>
+                <%= link_to workspace_invoice_path(workspace_slug: current_workspace.slug, id: invoice), class: "list-row list-row--link", data: modal_link_data do %>
+                  <div>
+                    <strong><%= invoice.number %></strong>
+                    <p><%= invoice.customer.display_name %></p>
+                  </div>
+                  <div class="list-row__meta">
+                    <%= status_badge(invoice.status) %>
+                    <span><%= money_cents(invoice.balance_cents) %></span>
+                  </div>
+                <% end %>
+              <% end %>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="empty-state">
+            <h3>Queue is clear</h3>
+            <p>Failed payments and overdue invoice sequences will surface here.</p>
           </div>
         <% end %>
-        <% @at_risk_invoices.each do |invoice| %>
-          <div class="list-row">
-            <div>
-              <strong><%= invoice.number %></strong>
-              <p><%= invoice.customer.display_name %></p>
-            </div>
-            <div class="list-row__meta">
-              <%= status_badge(invoice.status) %>
-              <span><%= money_cents(invoice.balance_cents) %></span>
-            </div>
-          </div>
-        <% end %>
-      </div>
-    <% else %>
-      <div class="empty-state">
-        <h3>Queue is clear</h3>
-        <p>Failed payments and overdue invoice sequences will surface here.</p>
-      </div>
+      </article>
     <% end %>
-  </article>
-</section>
+  </section>
+<% end %>
 
 <section class="panel">
   <div class="panel__header">

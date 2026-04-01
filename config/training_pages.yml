@@ -1,0 +1,123 @@
+dashboard#show:
+  title: "Dashboard guide"
+  summary: "Use the overview to spot what needs action first across customers, appointments, billing risk, and recent ledger activity."
+  bullets:
+    - "Top cards summarize customer volume, open work, invoice risk, and proof activity."
+    - "Upcoming appointments and the recovery queue surface the next follow-ups."
+    - "Click any appointment, invoice, or recovery row to open its detail view."
+    - "The event ledger is the append-only record for operational proof."
+customers#index:
+  title: "Customers guide"
+  summary: "This page is the workspace contact list. Start here when you need to open an existing record or add a new one."
+  bullets:
+    - "Each row shows status and job count for that customer."
+    - "Click anywhere on a customer row to open the detail modal."
+    - "Open a customer to review jobs, appointments, invoices, and proof history."
+    - "Use Add customer to start a new dossier record."
+customers#show:
+  title: "Customer record guide"
+  summary: "A customer page collects the full operating history for one account so jobs, invoices, and events stay in one place."
+  bullets:
+    - "The stats row shows how much work and billing history is attached to this customer."
+    - "Work history combines jobs and appointments for quick review."
+    - "Invoice rows now open directly into billing detail."
+    - "Evidence packet exports a printable version of the proof trail."
+customers#new:
+  title: "New customer guide"
+  summary: "Create the base customer record before jobs, appointments, invoices, and recovery activity start accumulating."
+  bullets:
+    - "Use the primary contact fields for the record you want operators to work from."
+    - "Status controls whether the customer is active in the workspace."
+    - "Notes are useful for internal handoff context."
+jobs#index:
+  title: "Jobs guide"
+  summary: "This list keeps active work records visible with the customer, current status, and value attached."
+  bullets:
+    - "Rows summarize who the work belongs to and the job subtotal."
+    - "Click anywhere on a job row to open the detail modal."
+    - "Open a job to review scope, schedule, and events."
+    - "Use New job when a customer moves from inquiry to scoped work."
+jobs#show:
+  title: "Job guide"
+  summary: "A job page keeps scope, value, fulfillment scheduling, and ledger events together for a single work record."
+  bullets:
+    - "Job summary holds the commercial and reference details."
+    - "Fulfillment schedule keeps appointments close to the scope."
+    - "Timeline entries show the job-specific proof trail."
+jobs#new:
+  title: "New job guide"
+  summary: "Create a job when a customer has a defined scope, timeline, and value that should be tracked in the workspace."
+  bullets:
+    - "Pick the customer first so the job rolls up to the right record."
+    - "Use status, dates, and deposit fields to set delivery and billing expectations."
+    - "Scope summary should capture the operator-facing definition of work."
+appointments#index:
+  title: "Appointments guide"
+  summary: "This calendar page shows the next six weeks of commitments, plus the near-term agenda and recent outcomes."
+  bullets:
+    - "Open days launch the scheduler in a modal so operators can add work without leaving the calendar."
+    - "Scheduled appointment cards open their full detail view in a modal for quick review."
+    - "Up next keeps immediate commitments in a short queue."
+    - "Recent outcomes helps operators review completed, cancelled, and missed appointments."
+appointments#new:
+  title: "New appointment guide"
+  summary: "Schedule an appointment when a job needs a committed time, location, and customer-facing status."
+  bullets:
+    - "Select the customer and job so the appointment lands on the correct records."
+    - "Use status to distinguish scheduled work from confirmed commitments."
+    - "Notes should capture arrival instructions or internal follow-up details."
+invoices#index:
+  title: "Invoices guide"
+  summary: "Billing and recovery stay visible here so operators can review balance exposure without leaving the workspace shell."
+  bullets:
+    - "Each invoice row shows invoice number, customer, status, and remaining balance."
+    - "Click anywhere on an invoice row to open detail, edit, or delete options."
+    - "Status badges make overdue and failed states easy to scan."
+    - "Use this page with Recovery when money is at risk."
+recovery_sequences#index:
+  title: "Recovery guide"
+  summary: "This queue tracks failed-payment and overdue-invoice workflows so at-risk revenue stays visible."
+  bullets:
+    - "Each row identifies the recovery type, subject, and current state."
+    - "Click a row to inspect the sequence without leaving the workspace shell."
+    - "Active and paused sequences should be reviewed first."
+    - "Use this page alongside invoice status when following up on collections."
+case_records#index:
+  title: "Cases guide"
+  summary: "Cases capture edge situations that need tasks, ownership, and status outside the normal delivery flow."
+  bullets:
+    - "Rows show the case title, linked customer, status, and task count."
+    - "Click anywhere on a case row to open the case detail view."
+    - "Use internal cases when the issue is operational rather than customer-specific."
+    - "Task counts help show whether a case is still moving."
+testimonials#index:
+  title: "Testimonials guide"
+  summary: "This page keeps approved proof assets and outbound request tracking in the same place."
+  bullets:
+    - "Submissions show the testimonial content already captured."
+    - "Requests show which customers still have an open follow-up link."
+    - "Both submissions and requests open into editable detail views when clicked."
+    - "Permission status controls whether a quote is ready to use."
+settings/policies#index:
+  title: "Policy templates guide"
+  summary: "Policy templates define the standard terms and acknowledgments that support action links and dispute prep."
+  bullets:
+    - "Template rows show the policy name, category, and live state."
+    - "Click a policy row to open its detail view with edit and delete actions."
+    - "Active templates are ready for operational use."
+    - "Draft templates are useful when a policy is still being revised."
+settings/integrations#index:
+  title: "Integrations guide"
+  summary: "This page shows which provider boundaries are scaffolded and which connections still need credentials."
+  bullets:
+    - "Each provider card shows the current readiness state."
+    - "Connected timestamps confirm when a provider was activated."
+    - "Planned providers are placeholders for future credentials and sync logic."
+evidence_packets#show:
+  title: "Evidence packet guide"
+  summary: "The packet is the printable proof view for disputes, no-shows, chargebacks, or policy enforcement."
+  bullets:
+    - "The summary counts show how much customer history is included."
+    - "Jobs, appointments, and invoices inside the packet stay clickable for deeper review."
+    - "Recent ledger events keep the proof trail readable in time order."
+    - "Use this view when you need a clean export of the customer record."

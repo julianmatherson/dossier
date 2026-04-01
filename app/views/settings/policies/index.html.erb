@@ -8,7 +8,7 @@
 <section class="panel">
   <div class="stack-list">
     <% @policy_templates.each do |template| %>
-      <div class="list-row">
+      <%= link_to workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: template), class: "list-row list-row--link", data: modal_link_data do %>
         <div>
           <strong><%= template.name %></strong>
           <p><%= truncate(template.body, length: 120) %></p>
@@ -17,7 +17,7 @@
           <%= status_badge(template.category) %>
           <span><%= template.active? ? "Active" : "Draft" %></span>
         </div>
-      </div>
+      <% end %>
     <% end %>
   </div>
 </section>

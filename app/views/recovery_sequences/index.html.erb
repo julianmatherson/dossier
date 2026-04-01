@@ -9,13 +9,13 @@
 <section class="panel">
   <div class="stack-list">
     <% @recovery_sequences.each do |sequence| %>
-      <div class="list-row">
+      <%= link_to workspace_recovery_sequence_path(workspace_slug: current_workspace.slug, id: sequence), class: "list-row list-row--link", data: modal_link_data do %>
         <div>
           <strong><%= sequence.sequence_type.humanize %></strong>
           <p><%= sequence.subject_type.to_s.humanize.presence || "General sequence" %></p>
         </div>
         <div class="list-row__meta"><%= status_badge(sequence.status) %></div>
-      </div>
+      <% end %>
     <% end %>
   </div>
 </section>

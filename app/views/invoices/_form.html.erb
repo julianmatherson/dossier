@@ -1,0 +1,54 @@
+<%= form_with model: @invoice, url: workspace_invoice_path(workspace_slug: current_workspace.slug, id: @invoice), class: "form-grid" do |form| %>
+  <% if @invoice.errors.any? %>
+    <div class="form-errors">
+      <h3>Fix the highlighted fields</h3>
+      <ul>
+        <% @invoice.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <label>
+    <span>Customer</span>
+    <%= form.collection_select :customer_id, current_workspace.customers.order(:name), :id, :display_name %>
+  </label>
+  <label>
+    <span>Job</span>
+    <%= form.collection_select :job_id, current_workspace.jobs.order(:title), :id, :title, { include_blank: "No job" } %>
+  </label>
+  <label>
+    <span>Invoice number</span>
+    <%= form.text_field :number %>
+  </label>
+  <label>
+    <span>Status</span>
+    <%= form.select :status, Invoice.statuses.keys.map { |value| [ value.humanize, value ] } %>
+  </label>
+  <label>
+    <span>Due on</span>
+    <%= form.date_field :due_on %>
+  </label>
+  <label>
+    <span>Issued at</span>
+    <%= form.datetime_local_field :issued_at %>
+  </label>
+  <label>
+    <span>Paid at</span>
+    <%= form.datetime_local_field :paid_at %>
+  </label>
+  <label>
+    <span>Total (cents)</span>
+    <%= form.number_field :total_cents %>
+  </label>
+  <label>
+    <span>Balance (cents)</span>
+    <%= form.number_field :balance_cents %>
+  </label>
+
+  <div class="form-actions form-grid__full">
+    <%= form.submit "Save invoice", class: "button" %>
+    <%= link_to "Cancel", workspace_invoice_path(workspace_slug: current_workspace.slug, id: @invoice), class: "button button--ghost", data: (turbo_frame_request? ? modal_link_data : {}) %>
+  </div>
+<% end %>

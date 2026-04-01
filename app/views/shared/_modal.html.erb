@@ -1,0 +1,27 @@
+<div class="app-modal" data-controller="modal" data-action="keydown.esc@window->modal#close">
+  <button type="button" class="app-modal__backdrop" aria-label="Close dialog" data-action="modal#close"></button>
+
+  <div class="app-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="app-modal-title" data-action="click->modal#stop">
+    <div class="app-modal__header">
+      <div class="app-modal__header-copy">
+        <% if local_assigns[:eyebrow].present? %>
+          <p class="eyebrow"><%= eyebrow %></p>
+        <% end %>
+
+        <h2 id="app-modal-title"><%= title %></h2>
+
+        <% if local_assigns[:description].present? %>
+          <p><%= description %></p>
+        <% end %>
+      </div>
+
+      <button type="button" class="button button--ghost app-modal__close" data-action="modal#close">
+        Close
+      </button>
+    </div>
+
+    <div class="app-modal__body">
+      <%= yield %>
+    </div>
+  </div>
+</div>

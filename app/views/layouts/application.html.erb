@@ -23,16 +23,42 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="<%= user_signed_in? && current_workspace.present? ? "app-surface" : "marketing-surface" %>">
+  <% body_class = if user_signed_in? && current_workspace.present?
+    "app-surface"
+  elsif devise_controller?
+    "marketing-surface marketing-surface--auth"
+  else
+    "marketing-surface"
+  end %>
+
+  <body class="<%= [ body_class, content_for(:body_class) ].compact.join(" ") %>">
     <%= render "shared/flash" %>
 
     <% if user_signed_in? && current_workspace.present? %>
-      <div class="app-shell">
-        <%= render "shared/app_sidebar" %>
-        <main class="app-main">
-          <%= yield %>
-        </main>
-      </div>
+      <% tutorial = page_tutorial_for %>
+      <% tutorial_data = if tutorial.present?
+        {
+          controller: "page-tutorial",
+          "page-tutorial-key-value": page_tutorial_key,
+          "page-tutorial-storage-id-value": page_tutorial_storage_id
+        }
+      else
+        {}
+      end %>
+
+      <%= tag.div class: "app-frame", data: tutorial_data do %>
+        <%= render "shared/app_topbar" %>
+
+        <div class="app-shell">
+          <%= render "shared/app_sidebar" %>
+          <main class="app-main">
+            <%= yield %>
+          </main>
+        </div>
+
+        <%= render "shared/modal_frame" %>
+        <%= render "shared/page_tutorial", tutorial: tutorial %>
+      <% end %>
     <% else %>
       <%= yield %>
     <% end %>

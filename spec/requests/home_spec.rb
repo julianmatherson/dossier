@@ -5,6 +5,7 @@ RSpec.describe "Home", type: :request do
     get root_path
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Operational proof")
+    expect(response.body).to include("The operating record for approvals, deposits, delivery, and recovery.")
+    expect(response.body).to include("Start your workspace")
   end
 end

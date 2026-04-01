@@ -1,0 +1,20 @@
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag "modal" do %>
+    <%= render "shared/modal",
+               eyebrow: "Recover",
+               title: @recovery_sequence.sequence_type.humanize,
+               description: @recovery_sequence.subject_type.to_s.humanize.presence || "General sequence" do %>
+      <%= render "details" %>
+    <% end %>
+  <% end %>
+<% else %>
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Recover</p>
+      <h1><%= @recovery_sequence.sequence_type.humanize %></h1>
+      <p><%= @recovery_sequence.subject_type.to_s.humanize.presence || "General sequence" %></p>
+    </div>
+  </section>
+
+  <%= render "details" %>
+<% end %>

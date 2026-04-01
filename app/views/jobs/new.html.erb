@@ -6,45 +6,5 @@
 </section>
 
 <section class="panel panel--form">
-  <%= form_with model: @job, url: workspace_jobs_path(workspace_slug: current_workspace.slug), class: "form-grid" do |form| %>
-    <label>
-      <span>Customer</span>
-      <%= form.collection_select :customer_id, current_workspace.customers.order(:name), :id, :display_name %>
-    </label>
-    <label>
-      <span>Title</span>
-      <%= form.text_field :title %>
-    </label>
-    <label>
-      <span>Reference number</span>
-      <%= form.text_field :reference_number %>
-    </label>
-    <label>
-      <span>Status</span>
-      <%= form.select :status, Job.statuses.keys.map { |value| [value.humanize, value] } %>
-    </label>
-    <label>
-      <span>Starts on</span>
-      <%= form.date_field :starts_on %>
-    </label>
-    <label>
-      <span>Ends on</span>
-      <%= form.date_field :ends_on %>
-    </label>
-    <label>
-      <span>Subtotal (cents)</span>
-      <%= form.number_field :subtotal_cents %>
-    </label>
-    <label>
-      <span>Deposit (cents)</span>
-      <%= form.number_field :deposit_amount_cents %>
-    </label>
-    <label class="form-grid__full">
-      <span>Scope summary</span>
-      <%= form.text_area :scope_summary, rows: 5 %>
-    </label>
-    <div class="form-actions form-grid__full">
-      <%= form.submit "Create job", class: "button" %>
-    </div>
-  <% end %>
+  <%= render "form", job: @job %>
 </section>

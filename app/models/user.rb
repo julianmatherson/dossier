@@ -4,6 +4,8 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
 
+  attr_accessor :business_name, :workspace_name
+
   enum :system_role, { operator: 0, admin: 1, owner: 2 }, default: :operator
 
   has_many :memberships, dependent: :destroy

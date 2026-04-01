@@ -1,0 +1,89 @@
+<div class="page-actions record-actions">
+  <% if turbo_frame_request? %>
+    <%= link_to "Open page", workspace_customer_evidence_packet_path(workspace_slug: current_workspace.slug, customer_id: @customer), class: "button button--ghost", data: { turbo_frame: "_top" } %>
+  <% end %>
+  <%= link_to "Open customer", workspace_customer_path(workspace_slug: current_workspace.slug, id: @customer), class: "button button--ghost", data: (turbo_frame_request? ? { turbo_frame: "_top" } : modal_link_data) %>
+</div>
+
+<section class="panel panel--printable">
+  <div class="details-grid">
+    <div><strong>Jobs</strong><span><%= @packet[:jobs].count %></span></div>
+    <div><strong>Appointments</strong><span><%= @packet[:appointments].count %></span></div>
+    <div><strong>Invoices</strong><span><%= @packet[:invoices].count %></span></div>
+    <div><strong>Events</strong><span><%= @packet[:events].count %></span></div>
+  </div>
+</section>
+
+<section class="content-grid">
+  <article class="panel">
+    <div class="panel__header">
+      <div>
+        <p class="eyebrow">Work records</p>
+        <h2>Jobs and appointments</h2>
+      </div>
+    </div>
+
+    <div class="stack-list">
+      <% @packet[:jobs].each do |job| %>
+        <%= link_to workspace_job_path(workspace_slug: current_workspace.slug, id: job), class: "list-row list-row--link", data: modal_link_data do %>
+          <div>
+            <strong><%= job.title %></strong>
+            <p><%= job.reference_number.presence || "No reference number" %></p>
+          </div>
+          <div class="list-row__meta"><%= status_badge(job.status) %></div>
+        <% end %>
+      <% end %>
+
+      <% @packet[:appointments].each do |appointment| %>
+        <%= link_to workspace_appointment_path(workspace_slug: current_workspace.slug, id: appointment), class: "list-row list-row--link", data: modal_link_data do %>
+          <div>
+            <strong><%= l(appointment.starts_at, format: :long) %></strong>
+            <p><%= appointment.location.presence || "Location not set" %></p>
+          </div>
+          <div class="list-row__meta"><%= status_badge(appointment.status) %></div>
+        <% end %>
+      <% end %>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel__header">
+      <div>
+        <p class="eyebrow">Billing records</p>
+        <h2>Invoices</h2>
+      </div>
+    </div>
+
+    <% if @packet[:invoices].any? %>
+      <div class="stack-list">
+        <% @packet[:invoices].each do |invoice| %>
+          <%= link_to workspace_invoice_path(workspace_slug: current_workspace.slug, id: invoice), class: "list-row list-row--link", data: modal_link_data do %>
+            <div>
+              <strong><%= invoice.number %></strong>
+              <p><%= invoice.due_on.present? ? "Due #{l(invoice.due_on, format: :long)}" : "Due date not set" %></p>
+            </div>
+            <div class="list-row__meta">
+              <%= status_badge(invoice.status) %>
+              <span><%= money_cents(invoice.balance_cents) %></span>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty-state">
+        <h3>No invoices in this packet</h3>
+        <p>Billing entries will appear here once invoices exist for the customer.</p>
+      </div>
+    <% end %>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel__header">
+    <div>
+      <p class="eyebrow">Timeline</p>
+      <h2>Recent ledger events</h2>
+    </div>
+  </div>
+  <%= render "shared/timeline", events: @packet[:events].limit(15) %>
+</section>

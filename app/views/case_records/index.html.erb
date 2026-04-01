@@ -8,7 +8,7 @@
 <section class="panel">
   <div class="stack-list">
     <% @case_records.each do |case_record| %>
-      <div class="list-row">
+      <%= link_to workspace_case_record_path(workspace_slug: current_workspace.slug, id: case_record), class: "list-row list-row--link", data: modal_link_data do %>
         <div>
           <strong><%= case_record.title %></strong>
           <p><%= case_record.customer&.display_name || "Internal case" %></p>
@@ -17,7 +17,7 @@
           <%= status_badge(case_record.status) %>
           <span><%= pluralize(case_record.case_tasks.count, "task") %></span>
         </div>
-      </div>
+      <% end %>
     <% end %>
   </div>
 </section>

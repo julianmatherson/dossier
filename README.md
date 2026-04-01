@@ -14,7 +14,7 @@ Dossier is a Rails-first SaaS scaffold for service businesses that need a defens
 
 ## Setup
 
-1. Install Ruby 3.4 and PostgreSQL.
+1. Install Ruby 3.4.4 and PostgreSQL.
 2. Copy `.env.example` values into your shell or a local env manager.
 3. Run `bundle install`.
 4. Run `bin/rails db:prepare`.
@@ -24,10 +24,11 @@ Dossier is a Rails-first SaaS scaffold for service businesses that need a defens
 
 ## Demo Login
 
-- Email: `owner@dossier.local`
-- Password: `password123!`
+- Owner: `owner@dossier.local`
+- Admin: `admin@example.com`
+- Default password: `Password123!`
 
-Override the password with `DOSSIER_DEMO_PASSWORD`.
+Additional seeded operators and owners default to `DOSSIER_DEMO_PASSWORD`, which is `Password123!` in `.env.example`.
 
 ## Core Surfaces
 

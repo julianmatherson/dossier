@@ -1,0 +1,50 @@
+<%= form_with model: @testimonial_request, url: workspace_testimonial_request_path(workspace_slug: current_workspace.slug, id: @testimonial_request), class: "form-grid" do |form| %>
+  <% if @testimonial_request.errors.any? %>
+    <div class="form-errors">
+      <h3>Fix the highlighted fields</h3>
+      <ul>
+        <% @testimonial_request.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <label>
+    <span>Customer</span>
+    <%= form.collection_select :customer_id, current_workspace.customers.order(:name), :id, :display_name %>
+  </label>
+  <label>
+    <span>Job</span>
+    <%= form.collection_select :job_id, current_workspace.jobs.order(:title), :id, :title, { include_blank: "No job" } %>
+  </label>
+  <label>
+    <span>Appointment</span>
+    <%= form.select :appointment_id, current_workspace.appointments.order(:starts_at).map { |appointment| [ "#{appointment.customer.display_name} · #{I18n.l(appointment.starts_at, format: :short)}", appointment.id ] }, { include_blank: "No appointment" } %>
+  </label>
+  <label>
+    <span>Delivery</span>
+    <%= form.select :delivery_channel, TestimonialRequest.delivery_channels.keys.map { |value| [ value.humanize, value ] } %>
+  </label>
+  <label>
+    <span>Status</span>
+    <%= form.select :status, TestimonialRequest.statuses.keys.map { |value| [ value.humanize, value ] } %>
+  </label>
+  <label>
+    <span>Requested at</span>
+    <%= form.datetime_local_field :requested_at %>
+  </label>
+  <label>
+    <span>Completed at</span>
+    <%= form.datetime_local_field :completed_at %>
+  </label>
+  <label>
+    <span>Expires at</span>
+    <%= form.datetime_local_field :expires_at %>
+  </label>
+
+  <div class="form-actions form-grid__full">
+    <%= form.submit "Save request", class: "button" %>
+    <%= link_to "Cancel", workspace_testimonial_request_path(workspace_slug: current_workspace.slug, id: @testimonial_request), class: "button button--ghost", data: (turbo_frame_request? ? modal_link_data : {}) %>
+  </div>
+<% end %>

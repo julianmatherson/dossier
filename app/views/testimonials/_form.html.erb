@@ -1,0 +1,42 @@
+<%= form_with model: @testimonial, url: workspace_testimonial_path(workspace_slug: current_workspace.slug, id: @testimonial), class: "form-grid" do |form| %>
+  <% if @testimonial.errors.any? %>
+    <div class="form-errors">
+      <h3>Fix the highlighted fields</h3>
+      <ul>
+        <% @testimonial.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <label>
+    <span>Format</span>
+    <%= form.select :media_type, Testimonial.media_types.keys.map { |value| [ value.humanize, value ] } %>
+  </label>
+  <label>
+    <span>Permission</span>
+    <%= form.select :permission_status, Testimonial.permission_statuses.keys.map { |value| [ value.humanize, value ] } %>
+  </label>
+  <label>
+    <span>Status</span>
+    <%= form.select :status, Testimonial.statuses.keys.map { |value| [ value.humanize, value ] } %>
+  </label>
+  <label>
+    <span>Tags</span>
+    <%= form.text_field :tag_list %>
+  </label>
+  <label class="form-grid__full">
+    <span>Quote</span>
+    <%= form.text_area :quote_text, rows: 6 %>
+  </label>
+  <label class="form-grid__full">
+    <span>Video URL</span>
+    <%= form.url_field :video_url %>
+  </label>
+
+  <div class="form-actions form-grid__full">
+    <%= form.submit "Save testimonial", class: "button" %>
+    <%= link_to "Cancel", workspace_testimonial_path(workspace_slug: current_workspace.slug, id: @testimonial), class: "button button--ghost", data: (turbo_frame_request? ? modal_link_data : {}) %>
+  </div>
+<% end %>

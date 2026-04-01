@@ -13,7 +13,7 @@
   <% if @customers.any? %>
     <div class="stack-list">
       <% @customers.each do |customer| %>
-        <%= link_to workspace_customer_path(workspace_slug: current_workspace.slug, id: customer.id), class: "list-row list-row--link" do %>
+        <%= link_to workspace_customer_path(workspace_slug: current_workspace.slug, id: customer.id), class: "list-row list-row--link", data: modal_link_data do %>
           <div>
             <strong><%= customer.display_name %></strong>
             <p><%= [customer.email, customer.phone].compact.join(" · ") %></p>

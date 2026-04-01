@@ -1,15 +1,19 @@
-<section class="marketing-section">
-  <div class="section-heading">
+<div class="public-page">
+  <%= render "shared/public_nav" %>
+
+  <section class="page-hero page-hero--compact">
     <p class="eyebrow"><%= @feature[:title] %></p>
     <h1><%= @feature[:headline] %></h1>
     <p class="lede"><%= @feature[:body] %></p>
-  </div>
+  </section>
 
-  <div class="detail-grid">
-    <% @feature[:bullets].each do |bullet| %>
-      <article class="detail-card">
-        <p><%= bullet %></p>
-      </article>
-    <% end %>
-  </div>
-</section>
+  <section class="marketing-section marketing-section--spacious">
+    <div class="detail-grid detail-grid--stacked">
+      <% @feature[:bullets].each do |bullet| %>
+        <article class="detail-card">
+          <p><%= bullet %></p>
+        </article>
+      <% end %>
+    </div>
+  </section>
+</div>

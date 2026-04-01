@@ -1,0 +1,20 @@
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag "modal" do %>
+    <%= render "shared/modal",
+               eyebrow: "Cases",
+               title: @case_record.title,
+               description: @case_record.customer&.display_name || "Internal case" do %>
+      <%= render "details" %>
+    <% end %>
+  <% end %>
+<% else %>
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Cases</p>
+      <h1><%= @case_record.title %></h1>
+      <p><%= @case_record.customer&.display_name || "Internal case" %></p>
+    </div>
+  </section>
+
+  <%= render "details" %>
+<% end %>

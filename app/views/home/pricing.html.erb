@@ -1,18 +1,23 @@
-<section class="marketing-section">
-  <div class="section-heading">
-    <p class="eyebrow">Pricing</p>
-    <h1>Simple pricing for operators who need proof, not bloat.</h1>
-    <p class="lede">The scaffold includes these launch-ready package tiers so pricing conversations can start before billing is wired.</p>
-  </div>
+<div class="public-page">
+  <%= render "shared/public_nav" %>
 
-  <div class="pricing-grid">
-    <% @plans.each do |plan| %>
-      <article class="pricing-card">
-        <p class="eyebrow"><%= plan[:name] %></p>
-        <h2><%= plan[:price] %><span>/month</span></h2>
-        <p><%= plan[:audience] %></p>
-        <div class="pricing-card__note"><%= plan[:note] %></div>
-      </article>
-    <% end %>
-  </div>
-</section>
+  <section class="page-hero page-hero--compact">
+    <p class="eyebrow">Pricing</p>
+    <h1>Launch-ready pricing for operators who need proof, not software theater.</h1>
+    <p class="lede">These tiers map to the operating pressure, not vanity features: capture the work, protect the promise, and recover the money when something slips.</p>
+  </section>
+
+  <section class="marketing-section marketing-section--spacious">
+    <div class="pricing-grid pricing-grid--stacked">
+      <% @plans.each_with_index do |plan, index| %>
+        <article class="pricing-card <%= "pricing-card--featured" if index == 1 %>">
+          <p class="eyebrow"><%= plan[:name] %></p>
+          <h2><%= plan[:price] %><span>/month</span></h2>
+          <p><%= plan[:audience] %></p>
+          <div class="pricing-card__note"><%= plan[:note] %></div>
+          <%= link_to(user_signed_in? ? "Open dashboard" : "Start with #{plan[:name]}", user_signed_in? ? dashboard_path : new_user_registration_path, class: "button button--full") %>
+        </article>
+      <% end %>
+    </div>
+  </section>
+</div>
