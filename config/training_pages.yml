@@ -73,7 +73,23 @@ invoices#index:
     - "Each invoice row shows invoice number, customer, status, and remaining balance."
     - "Click anywhere on an invoice row to open detail, edit, or delete options."
     - "Status badges make overdue and failed states easy to scan."
-    - "Use this page with Recovery when money is at risk."
+    - "Use Invoice setup to control branding, default terms, and custom fields."
+invoices#new:
+  title: "Generate invoice guide"
+  summary: "Generate a new invoice from your saved billing profile so branding, custom fields, and acknowledged terms stay consistent."
+  bullets:
+    - "Saved custom field labels appear automatically as editable inputs."
+    - "Default invoice notes can be prefilled from the invoice workflow settings."
+    - "Customer and job selection control which acknowledged policy terms are attached."
+    - "Use Invoice setup first if your branding or intake fields are not ready."
+settings/invoice_workflows#edit:
+  title: "Invoice workflow guide"
+  summary: "Invoice setup controls the reusable billing profile for the workspace, including branding, reusable terms, and custom invoice inputs."
+  bullets:
+    - "Company logo and contact details are used on the branded invoice view."
+    - "Custom field labels become editable inputs on every generated invoice."
+    - "Default terms are shown alongside any policies already acknowledged by the customer."
+    - "Policy templates are attached automatically based on customer and job history."
 recovery_sequences#index:
   title: "Recovery guide"
   summary: "This queue tracks failed-payment and overdue-invoice workflows so at-risk revenue stays visible."
@@ -99,13 +115,13 @@ testimonials#index:
     - "Both submissions and requests open into editable detail views when clicked."
     - "Permission status controls whether a quote is ready to use."
 settings/policies#index:
-  title: "Policy templates guide"
-  summary: "Policy templates define the standard terms and acknowledgments that support action links and dispute prep."
+  title: "Policies guide"
+  summary: "Policies combine signable forms, uploaded PDFs, and public signing links in one workspace queue."
   bullets:
-    - "Template rows show the policy name, category, and live state."
-    - "Click a policy row to open its detail view with edit and delete actions."
-    - "Active templates are ready for operational use."
-    - "Draft templates are useful when a policy is still being revised."
+    - "Rows show the policy category, source format, and whether a PDF is already on file."
+    - "Open a policy to edit it, review recent signing links, or generate a fresh client link."
+    - "Form policies store the signable copy directly in Dossier."
+    - "Uploaded PDF policies keep the workspace summary and the signed document source together."
 settings/integrations#index:
   title: "Integrations guide"
   summary: "This page shows which provider boundaries are scaffolded and which connections still need credentials."

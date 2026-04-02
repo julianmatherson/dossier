@@ -1,23 +1,37 @@
 <section class="page-header">
   <div>
     <p class="eyebrow">Settings</p>
-    <h1>Policy templates</h1>
+    <h1>Policies</h1>
+    <p>Manage signable policy forms and uploaded PDF policies from one operational queue.</p>
+  </div>
+
+  <div class="page-actions">
+    <%= link_to "New policy", new_workspace_settings_policy_path(workspace_slug: current_workspace.slug), class: "button", data: modal_link_data %>
   </div>
 </section>
 
 <section class="panel">
   <div class="stack-list">
-    <% @policy_templates.each do |template| %>
-      <%= link_to workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: template), class: "list-row list-row--link", data: modal_link_data do %>
-        <div>
-          <strong><%= template.name %></strong>
-          <p><%= truncate(template.body, length: 120) %></p>
-        </div>
-        <div class="list-row__meta">
-          <%= status_badge(template.category) %>
-          <span><%= template.active? ? "Active" : "Draft" %></span>
-        </div>
+    <% if @policy_templates.any? %>
+      <% @policy_templates.each do |template| %>
+        <%= link_to workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: template), class: "list-row list-row--link", data: modal_link_data do %>
+          <div>
+            <strong><%= template.name %></strong>
+            <p><%= truncate(template.body, length: 120) %></p>
+          </div>
+          <div class="list-row__meta">
+            <%= status_badge(template.category) %>
+            <%= status_badge(template.content_mode) %>
+            <span><%= template.source_document.attached? ? "PDF on file" : "No PDF" %></span>
+            <span><%= template.active? ? "Active" : "Draft" %></span>
+          </div>
+        <% end %>
       <% end %>
+    <% else %>
+      <div class="empty-state">
+        <h3>No policies yet</h3>
+        <p>Create a signable form or upload a PDF-backed policy to start generating client signing links.</p>
+      </div>
     <% end %>
   </div>
 </section>

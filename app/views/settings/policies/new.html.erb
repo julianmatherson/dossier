@@ -1,0 +1,22 @@
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag "modal" do %>
+    <%= render "shared/modal",
+               eyebrow: "Settings",
+               title: "New policy",
+               description: "Create a signable form or PDF-backed policy." do %>
+      <%= render "form" %>
+    <% end %>
+  <% end %>
+<% else %>
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Settings</p>
+      <h1>New policy</h1>
+      <p>Create the policy content that operators will share and track from Dossier.</p>
+    </div>
+  </section>
+
+  <section class="panel panel--form">
+    <%= render "form" %>
+  </section>
+<% end %>

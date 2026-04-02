@@ -11,7 +11,7 @@ class AuthenticatedController < ApplicationController
       service_completed
     ],
     appointments: %w[appointment_confirmed reminder_sent],
-    invoices: %w[payment_failed invoice_overdue],
+    invoices: %w[invoice_generated payment_failed invoice_overdue],
     recovery: %w[recovery_sequence_started recovery_sequence_stopped],
     testimonials: %w[testimonial_requested testimonial_received],
     cases: %w[case_opened]

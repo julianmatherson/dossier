@@ -4,7 +4,7 @@
                eyebrow: "Invoices",
                title: "Edit #{@invoice.number}",
                description: @invoice.customer.display_name do %>
-      <%= render "form" %>
+      <%= render "form", invoice: @invoice %>
     <% end %>
   <% end %>
 <% else %>
@@ -17,6 +17,6 @@
   </section>
 
   <section class="panel panel--form">
-    <%= render "form" %>
+    <%= render "form", invoice: @invoice %>
   </section>
 <% end %>

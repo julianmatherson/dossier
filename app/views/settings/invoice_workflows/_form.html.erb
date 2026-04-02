@@ -1,0 +1,51 @@
+<%= form_with model: @invoice_profile, url: workspace_settings_invoice_workflow_path(workspace_slug: current_workspace.slug), method: :patch, class: "form-grid" do |form| %>
+  <% if @invoice_profile.errors.any? %>
+    <div class="form-errors">
+      <h3>Fix the highlighted fields</h3>
+      <ul>
+        <% @invoice_profile.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <label>
+    <span>Company name</span>
+    <%= form.text_field :company_name, placeholder: current_workspace.name %>
+  </label>
+  <label>
+    <span>Billing email</span>
+    <%= form.email_field :company_email %>
+  </label>
+  <label>
+    <span>Billing phone</span>
+    <%= form.telephone_field :company_phone %>
+  </label>
+  <label class="form-grid__full">
+    <span>Company address</span>
+    <%= form.text_area :company_address, rows: 4 %>
+  </label>
+  <label class="form-grid__full">
+    <span>Company logo</span>
+    <%= form.file_field :company_logo, accept: "image/png,image/jpeg,image/webp,image/svg+xml" %>
+  </label>
+  <label class="form-grid__full">
+    <span>Default invoice message</span>
+    <%= form.text_area :default_message, rows: 4 %>
+  </label>
+  <label class="form-grid__full">
+    <span>Default terms</span>
+    <%= form.text_area :default_terms, rows: 6 %>
+  </label>
+  <label class="form-grid__full">
+    <span>Custom field labels</span>
+    <%= form.text_area :custom_field_labels_text, value: @invoice_profile.custom_field_labels_text, rows: 6, placeholder: "Purchase order\nService window\nInternal approval code" %>
+    <span class="workflow-note__text">Enter one field label per line. Each label becomes an editable input on generated invoices.</span>
+  </label>
+
+  <div class="form-actions form-grid__full">
+    <%= form.submit "Save workflow", class: "button" %>
+    <%= link_to "Back to invoices", workspace_invoices_path(workspace_slug: current_workspace.slug), class: "button button--ghost" %>
+  </div>
+<% end %>

@@ -25,10 +25,12 @@ RSpec.describe "Page tutorials", type: :request do
       [ workspace_appointments_path(workspace_slug: workspace.slug), "Appointments guide", "appointments#index" ],
       [ new_workspace_appointment_path(workspace_slug: workspace.slug), "New appointment guide", "appointments#new" ],
       [ workspace_invoices_path(workspace_slug: workspace.slug), "Invoices guide", "invoices#index" ],
+      [ new_workspace_invoice_path(workspace_slug: workspace.slug), "Generate invoice guide", "invoices#new" ],
+      [ edit_workspace_settings_invoice_workflow_path(workspace_slug: workspace.slug), "Invoice workflow guide", "settings/invoice_workflows#edit" ],
       [ workspace_recovery_sequences_path(workspace_slug: workspace.slug), "Recovery guide", "recovery_sequences#index" ],
       [ workspace_case_records_path(workspace_slug: workspace.slug), "Cases guide", "case_records#index" ],
       [ workspace_testimonials_path(workspace_slug: workspace.slug), "Testimonials guide", "testimonials#index" ],
-      [ workspace_settings_policies_path(workspace_slug: workspace.slug), "Policy templates guide", "settings/policies#index" ],
+      [ workspace_settings_policies_path(workspace_slug: workspace.slug), "Policies guide", "settings/policies#index" ],
       [ workspace_settings_integrations_path(workspace_slug: workspace.slug), "Integrations guide", "settings/integrations#index" ],
       [ workspace_customer_evidence_packet_path(workspace_slug: workspace.slug, customer_id: customer.id), "Evidence packet guide", "evidence_packets#show" ]
     ]

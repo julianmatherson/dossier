@@ -1,11 +1,13 @@
 <% delete_form_data = { turbo_confirm: "Delete #{@policy_template.name}?" } %>
 <% delete_form_data[:turbo_frame] = "_top" if turbo_frame_request? %>
 <% edit_link_data = turbo_frame_request? ? modal_link_data : {} %>
+<% request_link_data = turbo_frame_request? ? modal_link_data : {} %>
 
 <div class="page-actions record-actions">
   <% if turbo_frame_request? %>
     <%= link_to "Open page", workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), class: "button button--ghost", data: { turbo_frame: "_top" } %>
   <% end %>
+  <%= link_to "Generate signing link", request_signature_workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), class: "button", data: request_link_data %>
   <%= link_to edit_workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), class: "icon-action icon-action--edit", data: edit_link_data, aria: { label: "Edit policy" }, title: "Edit policy" do %>
     <%= action_icon(:edit) %>
     <span class="sr-only">Edit policy</span>
@@ -40,6 +42,10 @@
         <span><%= @policy_template.version %></span>
       </div>
       <div>
+        <strong>Source format</strong>
+        <span><%= @policy_template.content_mode.humanize %></span>
+      </div>
+      <div>
         <strong>State</strong>
         <span><%= @policy_template.active? ? "Active" : "Draft" %></span>
       </div>
@@ -47,11 +53,66 @@
         <strong>Updated</strong>
         <span><%= l(@policy_template.updated_at, format: :short) %></span>
       </div>
+      <div>
+        <strong>Client document</strong>
+        <span>
+          <% if @policy_template.source_document.attached? %>
+            <%= link_to @policy_template.source_document.filename.to_s, rails_blob_path(@policy_template.source_document, disposition: "inline"), class: "inline-link" %>
+          <% else %>
+            No PDF attached
+          <% end %>
+        </span>
+      </div>
     </div>
 
     <div class="record-prose">
-      <strong>Body</strong>
+      <strong><%= @policy_template.form? ? "Form copy" : "Policy summary" %></strong>
       <%= simple_format(@policy_template.body) %>
     </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel__header">
+      <div>
+        <p class="eyebrow">Signing</p>
+        <h2>Recent requests</h2>
+      </div>
+    </div>
+
+    <% if @recent_policy_acknowledgments.any? %>
+      <div class="stack-list">
+        <% @recent_policy_acknowledgments.each do |acknowledgment| %>
+          <article class="list-row">
+            <div>
+              <strong><%= acknowledgment.customer.display_name %></strong>
+              <p>
+                <%= acknowledgment.status.humanize %>
+                <% if acknowledgment.acknowledged_at.present? %>
+                  on <%= l(acknowledgment.acknowledged_at, format: :short) %>
+                <% end %>
+              </p>
+              <% if acknowledgment.appointment.present? %>
+                <p><%= l(acknowledgment.appointment.starts_at, format: :short) %></p>
+              <% end %>
+              <% if acknowledgment.action_link.present? %>
+                <p class="policy-link monospace"><%= action_link_url(acknowledgment.action_link.token) %></p>
+              <% end %>
+            </div>
+
+            <div class="list-row__meta">
+              <%= status_badge(acknowledgment.status) %>
+              <% if acknowledgment.action_link.present? %>
+                <%= link_to "Open link", action_link_path(acknowledgment.action_link.token), class: "inline-link", data: { turbo_frame: "_top" } %>
+              <% end %>
+            </div>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty-state">
+        <h3>No signing links yet</h3>
+        <p>Generate the first public link from this policy to start collecting customer signatures.</p>
+      </div>
+    <% end %>
   </article>
 </section>

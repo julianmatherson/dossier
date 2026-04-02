@@ -1,19 +1,54 @@
+<% policy_snapshot = @policy_acknowledgment&.policy_snapshot || {} %>
+
 <section class="public-shell">
   <div class="public-card">
     <%= image_tag "dossier-wordmark.png", alt: "Dossier", class: "public-card__logo" %>
     <p class="eyebrow">Secure customer action</p>
-    <h1><%= @action_link.action_type.humanize %></h1>
-    <p>This signed link is tied to the Dossier event ledger and can be completed once unless it expires first.</p>
+
+    <% if @policy_acknowledgment.present? %>
+      <h1><%= policy_snapshot["name"] || "Policy acknowledgment" %></h1>
+      <p>Review the policy and sign below to record acceptance in the Dossier event ledger.</p>
+    <% else %>
+      <h1><%= @action_link.action_type.humanize %></h1>
+      <p>This signed link is tied to the Dossier event ledger and can be completed once unless it expires first.</p>
+    <% end %>
 
     <div class="details-grid">
       <div><strong>Status</strong><span><%= @action_link.status.humanize %></span></div>
       <div><strong>Expires</strong><span><%= @action_link.expires_at ? l(@action_link.expires_at, format: :long) : "No expiration set" %></span></div>
+      <% if @policy_acknowledgment.present? %>
+        <div><strong>Version</strong><span><%= policy_snapshot["version"] || "Current" %></span></div>
+        <div><strong>Recipient</strong><span><%= @action_link.sent_to.presence || "Shared manually" %></span></div>
+      <% end %>
     </div>
+
+    <% if @policy_acknowledgment.present? %>
+      <div class="record-prose">
+        <strong><%= policy_snapshot["content_mode"] == "uploaded_pdf" ? "Policy summary" : "Policy" %></strong>
+        <%= simple_format(policy_snapshot["body"]) %>
+      </div>
+
+      <% if @policy_acknowledgment.source_document.attached? %>
+        <div class="record-prose">
+          <strong>PDF copy</strong>
+          <p><%= link_to "Open #{@policy_acknowledgment.source_document.filename}", rails_blob_path(@policy_acknowledgment.source_document, disposition: "inline") %></p>
+        </div>
+      <% end %>
+    <% end %>
 
     <% if @action_link.completed? %>
       <div class="empty-state">
         <h3>Action already recorded</h3>
-        <p>This link has already been completed and written to the timeline.</p>
+        <% if @policy_acknowledgment.present? %>
+          <p>
+            Signed by <%= @policy_acknowledgment.signer_name.presence || "the recipient" %>
+            <% if @policy_acknowledgment.acknowledged_at.present? %>
+              on <%= l(@policy_acknowledgment.acknowledged_at, format: :long) %>
+            <% end %>.
+          </p>
+        <% else %>
+          <p>This link has already been completed and written to the timeline.</p>
+        <% end %>
       </div>
     <% elsif @action_link.cancelled? %>
       <div class="empty-state">
@@ -25,6 +60,38 @@
         <h3>Link expired</h3>
         <p>The operator will need to issue a fresh link for this action.</p>
       </div>
+    <% elsif @policy_acknowledgment.present? %>
+      <%= form_with url: complete_action_link_path(@action_link.token), method: :patch, scope: :policy_acknowledgment, class: "form-grid" do |form| %>
+        <% if @signature_errors.present? %>
+          <div class="form-errors form-grid__full">
+            <h3>Fix the highlighted fields</h3>
+            <ul>
+              <% @signature_errors.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <label class="form-grid__full">
+          <span>Full name</span>
+          <%= form.text_field :signer_name, value: @signature_values["signer_name"], autocomplete: "name" %>
+        </label>
+        <label class="form-grid__full">
+          <span>Email</span>
+          <%= form.email_field :signer_email, value: @signature_values["signer_email"], autocomplete: "email" %>
+        </label>
+        <div class="form-grid__full">
+          <label class="checkbox-field">
+            <%= form.check_box :accept_terms, { checked: ActiveModel::Type::Boolean.new.cast(@signature_values["accept_terms"]) }, "1", "0" %>
+            <span>I have reviewed this policy and agree to the terms above.</span>
+          </label>
+        </div>
+
+        <div class="form-actions form-grid__full">
+          <%= form.submit "Sign and record acceptance", class: "button button--full" %>
+        </div>
+      <% end %>
     <% else %>
       <%= button_to "Complete action", complete_action_link_path(@action_link.token), method: :patch, class: "button button--full" %>
     <% end %>

@@ -1,79 +1,266 @@
-<section class="page-header">
-  <div>
+<%
+  can_view_customers = workspace_permission?(:customers)
+  can_view_jobs = workspace_permission?(:jobs)
+  can_view_appointments = workspace_permission?(:appointments)
+  can_view_invoices = workspace_permission?(:invoices)
+  can_view_recovery = workspace_permission?(:recovery)
+  can_view_testimonials = workspace_permission?(:testimonials)
+  can_view_cases = workspace_permission?(:cases)
+  can_view_policies = workspace_permission?(:policies)
+
+  overview_metrics = []
+  overview_metrics << {
+    label: "Customers",
+    count: @customer_count,
+    detail: "Tracked relationships",
+    tooltip_title: "Customer records",
+    tooltip_body: "Counts customer contacts and client organizations currently stored in this workspace and visible to your role."
+  } if can_view_customers
+  overview_metrics << {
+    label: "Open jobs",
+    count: @open_job_count,
+    detail: "Active delivery lanes",
+    tooltip_title: "Open jobs",
+    tooltip_body: "Counts jobs still in draft, scheduled, or in progress. Completed work is not included."
+  } if can_view_jobs
+  overview_metrics << {
+    label: "Upcoming",
+    count: @upcoming_appointment_count,
+    detail: "Customer commitments due",
+    tooltip_title: "Upcoming appointments",
+    tooltip_body: "Counts appointments with a future start time so the team can see the next commitments due."
+  } if can_view_appointments
+  overview_metrics << {
+    label: "At risk",
+    count: @at_risk_invoices.count,
+    detail: "Invoices needing recovery",
+    tooltip_title: "At-risk invoices",
+    tooltip_body: "Counts invoices currently marked overdue or uncollectible so operators can prioritize recovery."
+  } if can_view_invoices
+  overview_metrics << {
+    label: "Proof events",
+    count: @recent_events.count,
+    detail: "Recent ledger activity",
+    tooltip_title: "Recent proof events",
+    tooltip_body: "Counts the event ledger items currently shown in the dashboard activity feed, based on the event types visible to your role."
+  }
+
+  signal_metrics = []
+  signal_metrics << {
+    label: "Appointments",
+    count: @upcoming_appointment_count,
+    detail: "Scheduled next",
+    tooltip_title: "Appointment load",
+    tooltip_body: "Compares future appointments against the other live dashboard signals."
+  } if can_view_appointments
+  signal_metrics << {
+    label: "Open jobs",
+    count: @open_job_count,
+    detail: "Still in motion",
+    tooltip_title: "Job load",
+    tooltip_body: "Compares open jobs against the other live dashboard signals."
+  } if can_view_jobs
+  signal_metrics << {
+    label: "Revenue risk",
+    count: @at_risk_invoices.count,
+    detail: "Past due or uncollectible",
+    tooltip_title: "Revenue risk",
+    tooltip_body: "Compares overdue and uncollectible invoices against the other live dashboard signals."
+  } if can_view_invoices
+  signal_metrics << {
+    label: "Proof activity",
+    count: @recent_events.count,
+    detail: "Signals captured",
+    tooltip_title: "Proof activity",
+    tooltip_body: "Compares recent visible event activity against the other live dashboard signals."
+  }
+
+  supplemental_metrics = []
+  supplemental_metrics << {
+    label: "Active team",
+    display: @active_team_count,
+    detail: "Workspace members on deck",
+    tooltip_title: "Active team members",
+    tooltip_body: "Counts active workspace memberships. Invited or suspended members are not included."
+  }
+  supplemental_metrics << {
+    label: "Proof on hand",
+    display: @approved_testimonial_count,
+    detail: "Approved testimonials ready to use",
+    tooltip_title: "Approved testimonials",
+    tooltip_body: "Counts testimonials with approved permission status that can be reused in trust or marketing surfaces."
+  } if can_view_testimonials
+  supplemental_metrics << {
+    label: "Requests live",
+    display: @open_testimonial_request_count,
+    detail: "Testimonial follow-ups still open",
+    tooltip_title: "Open testimonial requests",
+    tooltip_body: "Counts testimonial requests that are still pending or sent but have not been submitted yet."
+  } if can_view_testimonials
+  supplemental_metrics << {
+    label: "Collected",
+    display: number_to_currency(@collected_revenue_cents.to_i / 100.0, precision: 0),
+    detail: "Successful payments recorded",
+    tooltip_title: "Collected revenue",
+    tooltip_body: "Adds up successful payments recorded in this workspace."
+  } unless @collected_revenue_cents.nil?
+  supplemental_metrics << {
+    label: "Cases open",
+    display: @open_case_count,
+    detail: "Operational issues still in play",
+    tooltip_title: "Open cases",
+    tooltip_body: "Counts case records still marked open or in review."
+  } if can_view_cases
+  supplemental_metrics << {
+    label: "Policies logged",
+    display: @acknowledged_policy_count,
+    detail: "Acknowledgments captured in the record",
+    tooltip_title: "Acknowledged policies",
+    tooltip_body: "Counts policy acknowledgments recorded as acknowledged in the workspace record."
+  } if can_view_policies
+  supplemental_metrics << {
+    label: "Action links live",
+    display: @live_action_link_count,
+    detail: "Customer action requests still open",
+    tooltip_title: "Open action links",
+    tooltip_body: "Counts pending or viewed action links that have not been completed or closed."
+  } if can_view_policies
+  supplemental_metrics = supplemental_metrics.first(4)
+
+  max_signal_count = [ signal_metrics.map { |metric| metric[:count] }.max.to_i, 1 ].max
+  lead_signal = if can_view_appointments
+    signal_metrics.find { |metric| metric[:label] == "Appointments" }
+  else
+    signal_metrics.max_by { |metric| metric[:count] }
+  end
+%>
+
+<section class="dashboard-hero">
+  <div class="dashboard-hero__main">
     <p class="eyebrow">Overview</p>
-    <h1><%= @workspace.name %></h1>
-    <p>Timeline-first operating record for approvals, fulfillment, recovery, and trust assets.</p>
-  </div>
-  <% if workspace_permission?(:customers) || workspace_permission?(:jobs) %>
-    <div class="page-actions">
-      <% if workspace_permission?(:customers) %>
-        <%= link_to "New customer", new_workspace_customer_path(workspace_slug: current_workspace.slug), class: "button" %>
-      <% end %>
-      <% if workspace_permission?(:jobs) %>
-        <%= link_to "New job", new_workspace_job_path(workspace_slug: current_workspace.slug), class: "button button--ghost" %>
+    <div class="dashboard-hero__top">
+      <div>
+        <h1><%= @workspace.name %></h1>
+        <p class="dashboard-hero__lede">Timeline-first operating record for approvals, fulfillment, recovery, and trust assets.</p>
+      </div>
+      <% if can_view_customers || can_view_jobs %>
+        <div class="dashboard-hero__actions">
+          <% if can_view_customers %>
+            <%= link_to "New customer", new_workspace_customer_path(workspace_slug: current_workspace.slug), class: "button" %>
+          <% end %>
+          <% if can_view_jobs %>
+            <%= link_to "New job", new_workspace_job_path(workspace_slug: current_workspace.slug), class: "button button--ghost" %>
+          <% end %>
+        </div>
       <% end %>
     </div>
-  <% end %>
+
+    <div class="dashboard-metrics">
+      <% overview_metrics.each_with_index do |metric, index| %>
+        <article class="dashboard-metric" tabindex="0" aria-describedby="overview-metric-#{index}">
+          <span class="dashboard-metric__label"><%= metric[:label] %></span>
+          <strong><%= metric[:count] %></strong>
+          <p><%= metric[:detail] %></p>
+          <%= render "metric_help",
+            id: "overview-metric-#{index}",
+            title: metric[:tooltip_title],
+            body: metric[:tooltip_body],
+            theme: "light" %>
+        </article>
+      <% end %>
+    </div>
+
+    <% if supplemental_metrics.any? %>
+      <div class="dashboard-highlights" aria-label="Extended workspace metrics">
+        <% supplemental_metrics.each_with_index do |metric, index| %>
+          <article class="dashboard-orb" tabindex="0" aria-describedby="supplemental-metric-#{index}">
+            <span class="dashboard-orb__label"><%= metric[:label] %></span>
+            <strong><%= metric[:display] %></strong>
+            <p><%= metric[:detail] %></p>
+            <%= render "metric_help",
+              id: "supplemental-metric-#{index}",
+              title: metric[:tooltip_title],
+              body: metric[:tooltip_body],
+              theme: "light" %>
+          </article>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <aside class="dashboard-pulse">
+    <p class="eyebrow">Workspace pulse</p>
+    <div class="dashboard-pulse__summary">
+      <div class="dashboard-pulse__ring" tabindex="0" aria-describedby="pulse-ring-metric">
+        <span><%= lead_signal[:count] %></span>
+        <small><%= lead_signal[:label] %></small>
+        <%= render "metric_help",
+          id: "pulse-ring-metric",
+          title: lead_signal[:tooltip_title],
+          body: lead_signal[:tooltip_body],
+          theme: "dark" %>
+      </div>
+      <div class="dashboard-pulse__copy">
+        <h2>Where attention sits now</h2>
+        <p>Compact signal across delivery, revenue recovery, and proof capture.</p>
+      </div>
+    </div>
+
+    <div class="dashboard-signals" aria-label="Dashboard signal summary">
+      <% signal_metrics.each_with_index do |metric, index| %>
+        <% signal_fill = ((metric[:count].to_f / max_signal_count) * 100).round(1) %>
+        <div class="dashboard-signal" tabindex="0" aria-describedby="pulse-signal-#{index}">
+          <div class="dashboard-signal__header">
+            <span><%= metric[:label] %></span>
+            <strong><%= metric[:count] %></strong>
+          </div>
+          <div class="dashboard-signal__track" aria-hidden="true">
+            <svg viewBox="0 0 100 8" preserveAspectRatio="none" role="presentation" focusable="false">
+              <rect class="dashboard-signal__track-base" x="0" y="0" width="100" height="8" rx="4" ry="4"></rect>
+              <rect class="dashboard-signal__track-fill" x="0" y="0" width="<%= signal_fill %>" height="8" rx="4" ry="4"></rect>
+            </svg>
+          </div>
+          <p><%= metric[:detail] %></p>
+          <%= render "metric_help",
+            id: "pulse-signal-#{index}",
+            title: metric[:tooltip_title],
+            body: metric[:tooltip_body],
+            theme: "dark" %>
+        </div>
+      <% end %>
+    </div>
+  </aside>
 </section>
 
-<section class="stats-grid">
-  <% if workspace_permission?(:customers) %>
-    <article class="stat-card">
-      <p class="eyebrow">Customers</p>
-      <h2><%= @customer_count %></h2>
-      <p>Tracked contacts and client organizations.</p>
-    </article>
-  <% end %>
-  <% if workspace_permission?(:jobs) %>
-    <article class="stat-card">
-      <p class="eyebrow">Open jobs</p>
-      <h2><%= @open_job_count %></h2>
-      <p>Jobs still being quoted, scheduled, or delivered.</p>
-    </article>
-  <% end %>
-  <% if workspace_permission?(:appointments) %>
-    <article class="stat-card">
-      <p class="eyebrow">Upcoming appointments</p>
-      <h2><%= @upcoming_appointment_count %></h2>
-      <p>Customer commitments that still need to be fulfilled.</p>
-    </article>
-  <% end %>
-  <% if workspace_permission?(:invoices) %>
-    <article class="stat-card">
-      <p class="eyebrow">At-risk invoices</p>
-      <h2><%= @at_risk_invoices.count %></h2>
-      <p>Overdue or uncollectible balances needing attention.</p>
-    </article>
-  <% end %>
-  <article class="stat-card">
-    <p class="eyebrow">Recent proof events</p>
-    <h2><%= @recent_events.count %></h2>
-    <p>Latest changes logged in the ledger.</p>
-  </article>
-</section>
-
-<% if workspace_permission?(:appointments) || workspace_permission?(:recovery) || workspace_permission?(:invoices) %>
-  <section class="content-grid">
-    <% if workspace_permission?(:appointments) %>
-      <article class="panel">
-        <div class="panel__header">
+<section class="dashboard-layout">
+  <div class="dashboard-layout__main">
+    <% if can_view_appointments %>
+      <article class="dashboard-section dashboard-section--agenda">
+        <div class="dashboard-section__header">
           <div>
             <p class="eyebrow">Upcoming appointments</p>
             <h2>Next customer commitments</h2>
           </div>
-          <%= link_to "Add appointment", new_workspace_appointment_path(workspace_slug: current_workspace.slug), class: "inline-link" %>
+          <div class="dashboard-section__meta">
+            <span class="dashboard-section__count"><%= pluralize(@upcoming_appointments.count, "appointment") %></span>
+            <%= link_to "Add appointment", new_workspace_appointment_path(workspace_slug: current_workspace.slug), class: "inline-link" %>
+          </div>
         </div>
+
         <% if @upcoming_appointments.any? %>
-          <div class="stack-list">
+          <div class="dashboard-agenda">
             <% @upcoming_appointments.each do |appointment| %>
-              <%= link_to workspace_appointment_path(workspace_slug: current_workspace.slug, id: appointment), class: "list-row list-row--link", data: modal_link_data do %>
-                <div>
+              <%= link_to workspace_appointment_path(workspace_slug: current_workspace.slug, id: appointment), class: "dashboard-agenda__item", data: modal_link_data do %>
+                <div class="dashboard-agenda__date">
+                  <span class="dashboard-agenda__day"><%= appointment.starts_at.strftime("%b %-d") %></span>
+                  <span class="dashboard-agenda__time"><%= appointment.starts_at.strftime("%-I:%M %p") %></span>
+                </div>
+                <div class="dashboard-agenda__body">
                   <strong><%= appointment.customer.display_name %></strong>
                   <p><%= appointment.job.title %></p>
                 </div>
-                <div class="list-row__meta">
+                <div class="dashboard-agenda__meta">
                   <%= status_badge(appointment.status) %>
-                  <span><%= l(appointment.starts_at, format: :long) %></span>
                 </div>
               <% end %>
             <% end %>
@@ -87,40 +274,67 @@
       </article>
     <% end %>
 
-    <% if workspace_permission?(:recovery) || workspace_permission?(:invoices) %>
-      <article class="panel">
-        <div class="panel__header">
+    <article class="dashboard-section dashboard-section--timeline">
+      <div class="dashboard-section__header">
+        <div>
+          <p class="eyebrow">Event ledger</p>
+          <h2>Recent proof activity</h2>
+        </div>
+        <div class="dashboard-section__meta">
+          <span class="dashboard-section__count"><%= pluralize(@recent_events.count, "event") %></span>
+        </div>
+      </div>
+
+      <div class="dashboard-timeline">
+        <%= render "shared/timeline", events: @recent_events %>
+      </div>
+    </article>
+  </div>
+
+  <% if can_view_recovery || can_view_invoices %>
+    <aside class="dashboard-layout__rail">
+      <article class="dashboard-section dashboard-section--recovery">
+        <div class="dashboard-section__header">
           <div>
             <p class="eyebrow">Recovery queue</p>
             <h2>Revenue at risk</h2>
           </div>
-          <% if workspace_permission?(:recovery) %>
-            <%= link_to "View queue", workspace_recovery_sequences_path(workspace_slug: current_workspace.slug), class: "inline-link" %>
-          <% end %>
+          <div class="dashboard-section__meta">
+            <span class="dashboard-section__count"><%= pluralize(@active_sequences.count + @at_risk_invoices.count, "item") %></span>
+            <% if can_view_recovery %>
+              <%= link_to "View queue", workspace_recovery_sequences_path(workspace_slug: current_workspace.slug), class: "inline-link" %>
+            <% end %>
+          </div>
         </div>
+
         <% if @active_sequences.any? || @at_risk_invoices.any? %>
-          <div class="stack-list">
-            <% if workspace_permission?(:recovery) %>
+          <div class="dashboard-queue">
+            <% if can_view_recovery %>
               <% @active_sequences.each do |sequence| %>
-                <%= link_to workspace_recovery_sequence_path(workspace_slug: current_workspace.slug, id: sequence), class: "list-row list-row--link", data: modal_link_data do %>
-                  <div>
+                <%= link_to workspace_recovery_sequence_path(workspace_slug: current_workspace.slug, id: sequence), class: "dashboard-queue__item", data: modal_link_data do %>
+                  <div class="dashboard-queue__body">
+                    <span class="dashboard-queue__label">Recovery sequence</span>
                     <strong><%= sequence.sequence_type.humanize %></strong>
                     <p><%= sequence.subject_type.to_s.humanize.presence || "General workflow" %></p>
                   </div>
-                  <div class="list-row__meta"><%= status_badge(sequence.status) %></div>
+                  <div class="dashboard-queue__meta">
+                    <%= status_badge(sequence.status) %>
+                  </div>
                 <% end %>
               <% end %>
             <% end %>
-            <% if workspace_permission?(:invoices) %>
+
+            <% if can_view_invoices %>
               <% @at_risk_invoices.each do |invoice| %>
-                <%= link_to workspace_invoice_path(workspace_slug: current_workspace.slug, id: invoice), class: "list-row list-row--link", data: modal_link_data do %>
-                  <div>
+                <%= link_to workspace_invoice_path(workspace_slug: current_workspace.slug, id: invoice), class: "dashboard-queue__item dashboard-queue__item--invoice", data: modal_link_data do %>
+                  <div class="dashboard-queue__body">
+                    <span class="dashboard-queue__label">Invoice</span>
                     <strong><%= invoice.number %></strong>
                     <p><%= invoice.customer.display_name %></p>
                   </div>
-                  <div class="list-row__meta">
+                  <div class="dashboard-queue__meta dashboard-queue__meta--stacked">
                     <%= status_badge(invoice.status) %>
-                    <span><%= money_cents(invoice.balance_cents) %></span>
+                    <strong class="dashboard-queue__amount"><%= money_cents(invoice.balance_cents) %></strong>
                   </div>
                 <% end %>
               <% end %>
@@ -133,16 +347,6 @@
           </div>
         <% end %>
       </article>
-    <% end %>
-  </section>
-<% end %>
-
-<section class="panel">
-  <div class="panel__header">
-    <div>
-      <p class="eyebrow">Event ledger</p>
-      <h2>Recent proof activity</h2>
-    </div>
-  </div>
-  <%= render "shared/timeline", events: @recent_events %>
+    </aside>
+  <% end %>
 </section>

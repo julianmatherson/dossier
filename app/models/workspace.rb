@@ -9,6 +9,7 @@ class Workspace < ApplicationRecord
   has_many :jobs, dependent: :destroy
   has_many :appointments, dependent: :destroy
   has_many :invoices, dependent: :destroy
+  has_one :invoice_profile, dependent: :destroy
   has_many :payments, dependent: :destroy
   has_many :payment_attempts, dependent: :destroy
   has_many :policy_templates, dependent: :destroy

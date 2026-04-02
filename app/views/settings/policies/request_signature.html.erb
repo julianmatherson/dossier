@@ -1,0 +1,71 @@
+<% appointment_options = @appointments.map do |appointment| %>
+  [
+    "#{appointment.customer.display_name} · #{appointment.job&.title || 'No job'} · #{l(appointment.starts_at, format: :short)}",
+    appointment.id
+  ]
+<% end %>
+
+<% content = capture do %>
+  <%= form_with url: create_signature_request_workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), scope: :policy_request, class: "form-grid" do |form| %>
+    <% if @policy_request_errors.present? %>
+      <div class="form-errors form-grid__full">
+        <h3>Fix the highlighted fields</h3>
+        <ul>
+          <% @policy_request_errors.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="form-grid__full record-prose">
+      <strong><%= @policy_template.name %></strong>
+      <p>This creates a public signing link tied to the selected customer. Dossier stores the policy snapshot and keeps the acknowledgment record attached to the workspace timeline.</p>
+    </div>
+
+    <label>
+      <span>Customer</span>
+      <%= form.select :customer_id, options_from_collection_for_select(@customers, :id, :display_name, @policy_request_values["customer_id"]), { include_blank: "Select a customer" } %>
+    </label>
+    <label>
+      <span>Appointment</span>
+      <%= form.select :appointment_id, options_for_select(appointment_options, @policy_request_values["appointment_id"]), { include_blank: "Optional appointment" } %>
+    </label>
+    <label>
+      <span>Recipient email</span>
+      <%= form.email_field :sent_to, value: @policy_request_values["sent_to"], placeholder: "Defaults to the customer email on file" %>
+    </label>
+    <label>
+      <span>Expires at</span>
+      <%= form.datetime_local_field :expires_at, value: @policy_request_values["expires_at"] %>
+    </label>
+
+    <div class="form-actions form-grid__full">
+      <%= form.submit "Generate signing link", class: "button" %>
+      <%= link_to "Cancel", workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), class: "button button--ghost", data: (turbo_frame_request? ? modal_link_data : {}) %>
+    </div>
+  <% end %>
+<% end %>
+
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag "modal" do %>
+    <%= render "shared/modal",
+               eyebrow: "Policies",
+               title: "Generate signing link",
+               description: @policy_template.name do %>
+      <%= content %>
+    <% end %>
+  <% end %>
+<% else %>
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Policies</p>
+      <h1>Generate signing link</h1>
+      <p><%= @policy_template.name %></p>
+    </div>
+  </section>
+
+  <section class="panel panel--form">
+    <%= content %>
+  </section>
+<% end %>

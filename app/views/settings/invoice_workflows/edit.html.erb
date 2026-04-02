@@ -1,0 +1,80 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Invoices</p>
+    <h1>Invoice workflow</h1>
+    <p>Set the brand, default terms, and custom intake fields used every time an invoice is generated.</p>
+  </div>
+
+  <div class="page-actions">
+    <%= link_to "Back to invoices", workspace_invoices_path(workspace_slug: current_workspace.slug), class: "button button--ghost" %>
+  </div>
+</section>
+
+<section class="content-grid">
+  <article class="panel panel--form">
+    <%= render "form" %>
+  </article>
+
+  <div class="hero-stack">
+    <article class="panel workflow-preview">
+      <div class="panel__header">
+        <div>
+          <p class="eyebrow">Preview</p>
+          <h2>Brand snapshot</h2>
+        </div>
+      </div>
+
+      <div class="workflow-preview__brand">
+        <% if @invoice_profile.company_logo.attached? %>
+          <%= image_tag @invoice_profile.company_logo, alt: "#{@invoice_profile.company_name_or_default} logo", class: "workflow-preview__logo" %>
+        <% else %>
+          <div class="invoice-brand__mark"><%= @invoice_profile.company_name_or_default.first(2).upcase %></div>
+        <% end %>
+
+        <div>
+          <strong><%= @invoice_profile.company_name_or_default %></strong>
+          <p><%= @invoice_profile.company_email.presence || "Billing email not set" %></p>
+          <p><%= @invoice_profile.company_phone.presence || "Billing phone not set" %></p>
+        </div>
+      </div>
+
+      <div class="invoice-key-values">
+        <div>
+          <strong>Custom fields</strong>
+          <span><%= @invoice_profile.field_definitions_jsonb.size %></span>
+        </div>
+        <div>
+          <strong>Default terms</strong>
+          <span><%= @invoice_profile.default_terms.present? ? "Configured" : "Not configured" %></span>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel__header">
+        <div>
+          <p class="eyebrow">Policies</p>
+          <h2>Automatic attachments</h2>
+        </div>
+      </div>
+
+      <p>Acknowledged policies are snapped onto each invoice based on the selected customer and job, so the invoice reflects the terms the customer already accepted.</p>
+
+      <div class="workflow-policy-list">
+        <% if @active_policy_templates.any? %>
+          <% @active_policy_templates.each do |policy_template| %>
+            <article class="invoice-policy">
+              <div class="invoice-policy__header">
+                <strong><%= policy_template.name %></strong>
+                <span><%= policy_template.active? ? "Active" : "Draft" %></span>
+              </div>
+              <p><%= policy_template.body %></p>
+            </article>
+          <% end %>
+        <% else %>
+          <p>No policy templates are configured yet.</p>
+        <% end %>
+      </div>
+    </article>
+  </div>
+</section>

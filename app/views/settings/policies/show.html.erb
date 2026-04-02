@@ -3,7 +3,7 @@
     <%= render "shared/modal",
                eyebrow: "Settings",
                title: @policy_template.name,
-               description: @policy_template.category.humanize do %>
+               description: "#{@policy_template.category.humanize} · #{@policy_template.content_mode.humanize}" do %>
       <%= render "details" %>
     <% end %>
   <% end %>
@@ -12,7 +12,7 @@
     <div>
       <p class="eyebrow">Settings</p>
       <h1><%= @policy_template.name %></h1>
-      <p><%= @policy_template.category.humanize %> policy template</p>
+      <p><%= @policy_template.category.humanize %> policy · <%= @policy_template.content_mode.humanize %></p>
     </div>
   </section>
 

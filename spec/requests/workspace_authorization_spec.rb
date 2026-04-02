@@ -45,6 +45,7 @@ RSpec.describe "Workspace authorization", type: :request do
     expect(response.body).to include(workspace_jobs_path(workspace_slug: workspace.slug))
     expect(response.body).to include(workspace_appointments_path(workspace_slug: workspace.slug))
     expect(response.body).not_to include(workspace_invoices_path(workspace_slug: workspace.slug))
+    expect(response.body).not_to include(edit_workspace_settings_invoice_workflow_path(workspace_slug: workspace.slug))
     expect(response.body).not_to include(workspace_recovery_sequences_path(workspace_slug: workspace.slug))
     expect(response.body).not_to include(workspace_case_records_path(workspace_slug: workspace.slug))
     expect(response.body).not_to include(workspace_testimonials_path(workspace_slug: workspace.slug))
@@ -56,12 +57,15 @@ RSpec.describe "Workspace authorization", type: :request do
 
   it "blocks operators from owner-only modules" do
     restricted_paths = [
+      new_workspace_settings_policy_path(workspace_slug: workspace.slug),
       workspace_invoices_path(workspace_slug: workspace.slug),
+      edit_workspace_settings_invoice_workflow_path(workspace_slug: workspace.slug),
       workspace_recovery_sequences_path(workspace_slug: workspace.slug),
       workspace_case_records_path(workspace_slug: workspace.slug),
       workspace_testimonials_path(workspace_slug: workspace.slug),
       workspace_testimonial_request_path(workspace_slug: workspace.slug, id: testimonial_request),
       workspace_settings_policy_path(workspace_slug: workspace.slug, id: policy_template),
+      request_signature_workspace_settings_policy_path(workspace_slug: workspace.slug, id: policy_template),
       workspace_settings_integrations_path(workspace_slug: workspace.slug),
       workspace_customer_evidence_packet_path(workspace_slug: workspace.slug, customer_id: customer)
     ]

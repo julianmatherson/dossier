@@ -1,9 +1,15 @@
-<%= form_with model: @invoice, url: workspace_invoice_path(workspace_slug: current_workspace.slug, id: @invoice), class: "form-grid" do |form| %>
-  <% if @invoice.errors.any? %>
+<% invoice = local_assigns.fetch(:invoice, @invoice) %>
+<% invoice_path = invoice.persisted? ? workspace_invoice_path(workspace_slug: current_workspace.slug, id: invoice) : workspace_invoices_path(workspace_slug: current_workspace.slug) %>
+<% submit_label = invoice.persisted? ? "Save invoice" : "Generate invoice" %>
+<% cancel_path = invoice.persisted? ? workspace_invoice_path(workspace_slug: current_workspace.slug, id: invoice) : workspace_invoices_path(workspace_slug: current_workspace.slug) %>
+<% custom_fields = invoice.custom_fields_for_form(profile: @invoice_profile) %>
+
+<%= form_with model: invoice, url: invoice_path, class: "form-grid" do |form| %>
+  <% if invoice.errors.any? %>
     <div class="form-errors">
       <h3>Fix the highlighted fields</h3>
       <ul>
-        <% @invoice.errors.full_messages.each do |message| %>
+        <% invoice.errors.full_messages.each do |message| %>
           <li><%= message %></li>
         <% end %>
       </ul>
@@ -21,6 +27,10 @@
   <label>
     <span>Invoice number</span>
     <%= form.text_field :number %>
+  </label>
+  <label class="form-grid__full">
+    <span>Invoice summary</span>
+    <%= form.text_field :summary, placeholder: "What the customer is being billed for" %>
   </label>
   <label>
     <span>Status</span>
@@ -46,9 +56,31 @@
     <span>Balance (cents)</span>
     <%= form.number_field :balance_cents %>
   </label>
+  <% if custom_fields.any? %>
+    <div class="form-grid__full workflow-note">
+      <strong>Custom invoice fields</strong>
+      <p>These fields come from Invoice setup and are snapped onto this invoice when it is saved.</p>
+    </div>
+
+    <% custom_fields.each_with_index do |field, index| %>
+      <label>
+        <span><%= field["label"] %></span>
+        <%= hidden_field_tag "invoice[custom_fields_jsonb][#{index}][label]", field["label"] %>
+        <%= text_field_tag "invoice[custom_fields_jsonb][#{index}][value]", field["value"], autocomplete: "off" %>
+      </label>
+    <% end %>
+  <% end %>
+  <label class="form-grid__full">
+    <span>Notes</span>
+    <%= form.text_area :notes, rows: 6 %>
+  </label>
+  <div class="form-grid__full workflow-note">
+    <strong>Policy terms</strong>
+    <p>Acknowledged policies tied to this customer and job are attached automatically when the invoice is generated or refreshed from draft.</p>
+  </div>
 
   <div class="form-actions form-grid__full">
-    <%= form.submit "Save invoice", class: "button" %>
-    <%= link_to "Cancel", workspace_invoice_path(workspace_slug: current_workspace.slug, id: @invoice), class: "button button--ghost", data: (turbo_frame_request? ? modal_link_data : {}) %>
+    <%= form.submit submit_label, class: "button" %>
+    <%= link_to "Cancel", cancel_path, class: "button button--ghost", data: (turbo_frame_request? ? modal_link_data : {}) %>
   </div>
 <% end %>

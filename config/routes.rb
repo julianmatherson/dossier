@@ -25,14 +25,20 @@ Rails.application.routes.draw do
     end
     resources :jobs, only: [ :index, :show, :new, :create, :edit, :update, :destroy ]
     resources :appointments, only: [ :index, :show, :new, :create, :edit, :update, :destroy ]
-    resources :invoices, only: [ :index, :show, :edit, :update, :destroy ]
+    resources :invoices, only: [ :index, :show, :new, :create, :edit, :update, :destroy ]
     resources :recovery_sequences, path: "recovery-queue", only: [ :index, :show, :edit, :update, :destroy ]
     resources :case_records, path: "cases", only: [ :index, :show, :edit, :update, :destroy ]
     resources :testimonials, only: [ :index, :show, :edit, :update, :destroy ]
     resources :testimonial_requests, path: "testimonial-requests", only: [ :show, :edit, :update, :destroy ]
 
     namespace :settings do
-      resources :policies, only: [ :index, :show, :edit, :update, :destroy ]
+      resource :invoice_workflow, only: [ :edit, :update ]
+      resources :policies, only: [ :index, :show, :new, :create, :edit, :update, :destroy ] do
+        member do
+          get :request_signature
+          post :create_signature_request
+        end
+      end
       resources :integrations, only: :index
     end
   end

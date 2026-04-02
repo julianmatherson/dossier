@@ -15,6 +15,7 @@ Dossier is a multi-module operations platform for service-based small businesses
 - Operators can create and manage customers, jobs, and appointments
 - Operators can capture structured events in a timeline
 - Operators can send action links for approvals, deposits, and confirmations
+- Operators can generate branded invoices with workspace-specific fields and policy terms
 - Operators can export evidence packets
 - Operators can run basic failed-payment and overdue-invoice recovery flows
 - Operators can request and store testimonials
@@ -24,7 +25,7 @@ Dossier is a multi-module operations platform for service-based small businesses
 ### Must Have
 
 - Multi-tenant accounts, users, memberships, and roles
-- Customer, job, appointment, invoice, payment, and event ledger records
+- Customer, job, appointment, invoice, invoice profile, payment, and event ledger records
 - Policy templates, acknowledgments, and action links
 - Confirmation, no-show, evidence export, and recovery scaffolds
 - Testimonial request and vault scaffolds

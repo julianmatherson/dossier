@@ -11,7 +11,7 @@
       <%= link_to "Appointments", workspace_appointments_path(workspace_slug: current_workspace.slug), class: "app-nav__link #{'is-active' if controller_name == 'appointments'}" %>
     <% end %>
     <% if workspace_permission?(:invoices) %>
-      <%= link_to "Invoices", workspace_invoices_path(workspace_slug: current_workspace.slug), class: "app-nav__link #{'is-active' if controller_name == 'invoices'}" %>
+      <%= link_to "Invoices", workspace_invoices_path(workspace_slug: current_workspace.slug), class: "app-nav__link #{'is-active' if controller_name == 'invoices' || controller_path == 'settings/invoice_workflows'}" %>
     <% end %>
     <% if workspace_permission?(:recovery) %>
       <%= link_to "Recovery", workspace_recovery_sequences_path(workspace_slug: current_workspace.slug), class: "app-nav__link #{'is-active' if controller_name == 'recovery_sequences'}" %>

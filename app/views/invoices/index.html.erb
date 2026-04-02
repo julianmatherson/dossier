@@ -3,6 +3,11 @@
     <p class="eyebrow">Invoices</p>
     <h1>Billing and recovery</h1>
   </div>
+
+  <div class="page-actions">
+    <%= link_to "Invoice setup", edit_workspace_settings_invoice_workflow_path(workspace_slug: current_workspace.slug), class: "button button--ghost" %>
+    <%= link_to "Generate invoice", new_workspace_invoice_path(workspace_slug: current_workspace.slug), class: "button" %>
+  </div>
 </section>
 
 <section class="panel">
@@ -11,7 +16,7 @@
       <%= link_to workspace_invoice_path(workspace_slug: current_workspace.slug, id: invoice), class: "list-row list-row--link", data: modal_link_data do %>
         <div>
           <strong><%= invoice.number %></strong>
-          <p><%= invoice.customer.display_name %></p>
+          <p><%= invoice.summary.presence || invoice.customer.display_name %></p>
         </div>
         <div class="list-row__meta">
           <%= status_badge(invoice.status) %>

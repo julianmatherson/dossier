@@ -1,4 +1,7 @@
-<%= form_with model: @policy_template, url: workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), class: "form-grid" do |form| %>
+<% form_url = @policy_template.persisted? ? workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template) : workspace_settings_policies_path(workspace_slug: current_workspace.slug) %>
+<% cancel_path = @policy_template.persisted? ? workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template) : workspace_settings_policies_path(workspace_slug: current_workspace.slug) %>
+
+<%= form_with model: @policy_template, url: form_url, class: "form-grid" do |form| %>
   <% if @policy_template.errors.any? %>
     <div class="form-errors">
       <h3>Fix the highlighted fields</h3>
@@ -19,6 +22,10 @@
     <%= form.select :category, PolicyTemplate.categories.keys.map { |value| [ value.humanize, value ] } %>
   </label>
   <label>
+    <span>Source format</span>
+    <%= form.select :content_mode, PolicyTemplate.content_modes.keys.map { |value| [ value.humanize, value ] } %>
+  </label>
+  <label>
     <span>Version</span>
     <%= form.number_field :version, min: 1 %>
   </label>
@@ -27,12 +34,22 @@
     <%= form.select :active, [["Active", true], ["Draft", false]] %>
   </label>
   <label class="form-grid__full">
-    <span>Body</span>
+    <span>Policy summary / form copy</span>
     <%= form.text_area :body, rows: 8 %>
+    <span class="workflow-note__text">For uploaded PDF policies, this summary still appears on internal records and invoice policy snapshots.</span>
+  </label>
+  <label class="form-grid__full">
+    <span>Policy PDF</span>
+    <%= form.file_field :source_document, accept: "application/pdf" %>
+    <% if @policy_template.source_document.attached? %>
+      <span class="workflow-note__text">Current file: <%= @policy_template.source_document.filename.to_s %></span>
+    <% else %>
+      <span class="workflow-note__text">Attach a PDF when the source format is set to Uploaded pdf.</span>
+    <% end %>
   </label>
 
   <div class="form-actions form-grid__full">
     <%= form.submit "Save policy", class: "button" %>
-    <%= link_to "Cancel", workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), class: "button button--ghost", data: (turbo_frame_request? ? modal_link_data : {}) %>
+    <%= link_to "Cancel", cancel_path, class: "button button--ghost", data: (turbo_frame_request? ? modal_link_data : {}) %>
   </div>
 <% end %>

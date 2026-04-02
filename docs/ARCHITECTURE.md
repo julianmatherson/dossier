@@ -33,6 +33,7 @@ Workspace roles are enforced from `Role.permissions_jsonb`. The seeded `owner` r
 
 ### Billing And Recovery
 
+- `InvoiceProfile`
 - `Invoice`
 - `Payment`
 - `PaymentAttempt`

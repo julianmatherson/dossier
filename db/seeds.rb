@@ -221,6 +221,7 @@ ActiveRecord::Base.transaction do
     primary_workspace.policy_templates,
     { name: "Session Deposit Policy" },
     category: "deposit",
+    content_mode: "form",
     version: 2,
     active: true,
     body: "A signed deposit reserves the appointment and documents acceptance of reschedule and cancellation terms."
@@ -230,6 +231,7 @@ ActiveRecord::Base.transaction do
     primary_workspace.policy_templates,
     { name: "Cancellation Window Policy" },
     category: "cancellation",
+    content_mode: "form",
     version: 1,
     active: true,
     body: "Changes within 24 hours require documented approval or the no-show fee stays attached to the job record."
@@ -239,6 +241,7 @@ ActiveRecord::Base.transaction do
     primary_workspace.policy_templates,
     { name: "Scope Change Approval" },
     category: "scope_change",
+    content_mode: "form",
     version: 1,
     active: true,
     body: "Scope additions must be approved through an action link before work, billing, or delivery status is updated."
@@ -248,9 +251,26 @@ ActiveRecord::Base.transaction do
     primary_workspace.policy_templates,
     { name: "Delivery Signoff Policy" },
     category: "completion",
+    content_mode: "form",
     version: 1,
     active: true,
     body: "Completion approvals and file delivery confirmation are captured in the event ledger for evidence exports."
+  )
+
+  upsert_record!(
+    InvoiceProfile,
+    { workspace: primary_workspace },
+    company_name: "Northline Studio",
+    company_email: "billing@northline.demo",
+    company_phone: "312-555-0140",
+    company_address: "401 W Huron St\nChicago, IL 60654",
+    default_message: "Thank you for working with Northline Studio. Payment details and accepted policies are captured below for reference.",
+    default_terms: "Payment is due by the listed due date unless a signed extension is already on file. Fees and schedule commitments follow the policies acknowledged on the related job record.",
+    field_definitions_jsonb: [
+      { "label" => "Purchase order" },
+      { "label" => "Service window" },
+      { "label" => "Internal approver" }
+    ]
   )
 
   customer_a = upsert_record!(
@@ -582,9 +602,15 @@ ActiveRecord::Base.transaction do
     { number: "INV-1001" },
     customer: customer_a,
     job: job_a,
+    summary: "Luxury listing package delivery",
     status: "paid",
     total_cents: 240_000,
     balance_cents: 0,
+    notes: "Final gallery delivery with licensed listing assets.",
+    custom_fields_jsonb: [
+      { "label" => "Purchase order", "value" => "PO-4412" },
+      { "label" => "Service window", "value" => "March 20, 2026" }
+    ],
     issued_at: seed_time(days_from_today: -11, hour: 9),
     due_on: seed_date(days_from_today: -7),
     paid_at: seed_time(days_from_today: -8, hour: 16)
@@ -595,9 +621,15 @@ ActiveRecord::Base.transaction do
     { number: "INV-1002" },
     customer: customer_c,
     job: job_c,
+    summary: "Monthly campaign production retainer",
     status: "overdue",
     total_cents: 180_000,
     balance_cents: 85_000,
+    notes: "Retainer invoice covering content production and distribution.",
+    custom_fields_jsonb: [
+      { "label" => "Purchase order", "value" => "RET-88" },
+      { "label" => "Internal approver", "value" => "Mina Patel" }
+    ],
     issued_at: seed_time(days_from_today: -14, hour: 10),
     due_on: seed_date(days_from_today: -3)
   )
@@ -667,9 +699,14 @@ ActiveRecord::Base.transaction do
     { number: "INV-1008" },
     customer: customer_i,
     job: job_h,
+    summary: "Monthly office shoot",
     status: "issued",
     total_cents: 210_000,
     balance_cents: 210_000,
+    custom_fields_jsonb: [
+      { "label" => "Service window", "value" => "Next Tuesday, 8-10 AM" },
+      { "label" => "Internal approver", "value" => "Dr. Ramos" }
+    ],
     issued_at: seed_time(days_from_today: -1, hour: 14),
     due_on: seed_date(days_from_today: 14)
   )
@@ -864,6 +901,11 @@ ActiveRecord::Base.transaction do
     action_link: cancellation_action_link,
     status: "pending"
   )
+
+  [ invoice_a, invoice_b ].each do |invoice|
+    invoice.sync_policy_snapshot!
+    invoice.save! if invoice.changed?
+  end
 
   testimonial_request_a = upsert_record!(
     primary_workspace.testimonial_requests,
@@ -1360,6 +1402,14 @@ ActiveRecord::Base.transaction do
       payload: { summary: "Customer approved the delivered gallery and closeout." }
     },
     {
+      seed_key: "northline-invoice-generated",
+      subject: invoice_h,
+      event_type: "invoice_generated",
+      occurred_at: seed_time(days_from_today: -1, hour: 14),
+      actor: billing,
+      payload: { summary: "INV-1008 generated with the office shoot workflow fields." }
+    },
+    {
       seed_key: "northline-payment-failed",
       subject: invoice_b,
       event_type: "payment_failed",
@@ -1472,6 +1522,21 @@ ActiveRecord::Base.transaction do
     last_active_at: 1.hour.ago
   )
 
+  upsert_record!(
+    InvoiceProfile,
+    { workspace: secondary_workspace },
+    company_name: "Fieldcraft Home Services",
+    company_email: "billing@fieldcraft.demo",
+    company_phone: "773-555-0170",
+    company_address: "1122 W Fullerton Ave\nChicago, IL 60614",
+    default_message: "Service confirmation details and billing terms are bundled below for the property manager.",
+    default_terms: "Payment is due within 15 days. Scheduled service windows and follow-up requirements match the acknowledged job policies and service proof record.",
+    field_definitions_jsonb: [
+      { "label" => "Service address" },
+      { "label" => "Unit access contact" }
+    ]
+  )
+
   fieldcraft_customer = upsert_record!(
     secondary_workspace.customers,
     { email: "service@elmstreet.example.com" },
@@ -1514,9 +1579,14 @@ ActiveRecord::Base.transaction do
     { number: "FHS-INV-2001" },
     customer: fieldcraft_customer,
     job: fieldcraft_job,
+    summary: "Quarterly service proof packet",
     status: "issued",
     total_cents: 165_000,
     balance_cents: 165_000,
+    custom_fields_jsonb: [
+      { "label" => "Service address", "value" => "Elm Street Lofts" },
+      { "label" => "Unit access contact", "value" => "Ariana West" }
+    ],
     issued_at: seed_time(days_from_today: -1, hour: 15),
     due_on: seed_date(days_from_today: 9)
   )
@@ -1546,6 +1616,14 @@ ActiveRecord::Base.transaction do
       occurred_at: seed_time(days_from_today: -2, hour: 12),
       actor: fieldcraft_owner,
       payload: { summary: "Fieldcraft sent the recurring proof packet estimate." }
+    },
+    {
+      seed_key: "fieldcraft-invoice-generated",
+      subject: fieldcraft_invoice,
+      event_type: "invoice_generated",
+      occurred_at: seed_time(days_from_today: -1, hour: 15),
+      actor: fieldcraft_owner,
+      payload: { summary: "FHS-INV-2001 generated with the property workflow fields." }
     },
     {
       seed_key: "fieldcraft-appointment-confirmed",

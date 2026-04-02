@@ -1,0 +1,15 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Invoices</p>
+    <h1>Generate invoice</h1>
+    <p>Build a branded invoice with your saved custom fields and policy terms.</p>
+  </div>
+
+  <div class="page-actions">
+    <%= link_to "Invoice setup", edit_workspace_settings_invoice_workflow_path(workspace_slug: current_workspace.slug), class: "button button--ghost" %>
+  </div>
+</section>
+
+<section class="panel panel--form">
+  <%= render "form", invoice: @invoice %>
+</section>

@@ -11,6 +11,7 @@ module EventTaxonomy
     service_started
     service_completed
     customer_approval_received
+    invoice_generated
     payment_failed
     invoice_overdue
     recovery_sequence_started

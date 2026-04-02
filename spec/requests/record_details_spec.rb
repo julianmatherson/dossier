@@ -147,6 +147,7 @@ RSpec.describe "Record details", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Cancellation window")
       expect(response.body).to include("Edit policy")
+      expect(response.body).to include("Generate signing link")
 
       patch workspace_settings_policy_path(workspace_slug: workspace.slug, id: policy_template), params: {
         policy_template: {
@@ -161,6 +162,15 @@ RSpec.describe "Record details", type: :request do
       expect(response).to redirect_to(workspace_settings_policy_path(workspace_slug: workspace.slug, id: policy_template))
       expect(policy_template.reload.name).to eq("Updated cancellation window")
       expect(policy_template).not_to be_active
+    end
+
+    it "renders the signing link generator inside the shared modal frame" do
+      get request_signature_workspace_settings_policy_path(workspace_slug: workspace.slug, id: policy_template), headers: { "Turbo-Frame" => "modal" }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('<turbo-frame id="modal">')
+      expect(response.body).to include("Generate signing link")
+      expect(response.body).to include("Cancellation window")
     end
   end
 

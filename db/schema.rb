@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_30_170400) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_01_183000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -195,16 +195,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_170400) do
     t.index ["workspace_id"], name: "index_integrations_on_workspace_id"
   end
 
+  create_table "invoice_profiles", force: :cascade do |t|
+    t.text "company_address"
+    t.string "company_email"
+    t.string "company_name"
+    t.string "company_phone"
+    t.datetime "created_at", null: false
+    t.text "default_message"
+    t.text "default_terms"
+    t.jsonb "field_definitions_jsonb", default: [], null: false
+    t.datetime "updated_at", null: false
+    t.bigint "workspace_id", null: false
+    t.index ["workspace_id"], name: "index_invoice_profiles_on_workspace_id", unique: true
+  end
+
   create_table "invoices", force: :cascade do |t|
     t.bigint "balance_cents", default: 0, null: false
     t.datetime "created_at", null: false
+    t.jsonb "custom_fields_jsonb", default: [], null: false
     t.bigint "customer_id", null: false
     t.date "due_on"
     t.datetime "issued_at"
     t.bigint "job_id"
+    t.text "notes"
     t.string "number", null: false
     t.datetime "paid_at"
+    t.jsonb "policy_snapshot_jsonb", default: [], null: false
     t.string "status", default: "draft", null: false
+    t.string "summary"
     t.bigint "total_cents", default: 0, null: false
     t.datetime "updated_at", null: false
     t.bigint "workspace_id", null: false
@@ -311,7 +329,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_170400) do
     t.datetime "created_at", null: false
     t.bigint "customer_id", null: false
     t.string "ip_address"
+    t.jsonb "policy_snapshot_jsonb", default: {}, null: false
     t.bigint "policy_template_id", null: false
+    t.string "signer_email"
+    t.string "signer_name"
     t.string "status", default: "pending", null: false
     t.datetime "updated_at", null: false
     t.string "user_agent"
@@ -327,11 +348,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_170400) do
     t.boolean "active", default: true, null: false
     t.text "body", null: false
     t.string "category", default: "deposit", null: false
+    t.string "content_mode", default: "form", null: false
     t.datetime "created_at", null: false
     t.string "name", null: false
     t.datetime "updated_at", null: false
     t.integer "version", default: 1, null: false
     t.bigint "workspace_id", null: false
+    t.index ["workspace_id", "content_mode"], name: "index_policy_templates_on_workspace_id_and_content_mode"
     t.index ["workspace_id"], name: "index_policy_templates_on_workspace_id"
   end
 
@@ -484,6 +507,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_170400) do
   add_foreign_key "customers", "workspaces"
   add_foreign_key "events", "workspaces"
   add_foreign_key "integrations", "workspaces"
+  add_foreign_key "invoice_profiles", "workspaces"
   add_foreign_key "invoices", "customers"
   add_foreign_key "invoices", "jobs"
   add_foreign_key "invoices", "workspaces"
