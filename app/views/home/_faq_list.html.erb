@@ -1,0 +1,8 @@
+<div class="faq-grid">
+  <% faqs.each do |faq| %>
+    <article class="faq-card">
+      <h3><%= faq[:question] %></h3>
+      <p><%= faq[:answer] %></p>
+    </article>
+  <% end %>
+</div>

@@ -1,136 +1,320 @@
+<% content_for :title, "Protect payments, proof, and client records | Dossier" %>
+<% primary_cta_label = user_signed_in? ? "Open dashboard" : "Start protecting your work" %>
+<% primary_cta_path = user_signed_in? ? dashboard_path : new_user_registration_path %>
+
 <div class="public-page public-page--home">
   <%= render "shared/public_nav" %>
 
-  <section class="hero-grid">
-    <article class="hero-card hero-card--lead">
-      <div class="brand-chip">
+  <section class="home-hero" id="top">
+    <div class="home-hero__content">
+      <div class="brand-chip brand-chip--public">
         <%= image_tag "dossier-mark.png", alt: "", class: "brand-chip__mark" %>
-        <span>Structured evidence for service operators</span>
+        <span>For freelancers, side hustles, and small businesses</span>
       </div>
-      <p class="eyebrow">Operational proof for serious service teams</p>
-      <h1>The operating record for approvals, deposits, delivery, and recovery.</h1>
+
+      <p class="eyebrow">Proof and payment protection</p>
+      <h1>Protect your payments and your side of the story.</h1>
       <p class="lede">
-        Dossier gives service businesses one defensible workspace for commitments, money,
-        follow-through, and proof. The timeline stays useful before, during, and after the work.
+        Dossier helps freelancers and small businesses keep receipts, screenshots, signed approvals,
+        deposits, cancellations, and delivered work in one clean client record before a chargeback,
+        ghosting client, or false claim gets expensive.
       </p>
+
       <div class="hero-actions">
-        <%= link_to(user_signed_in? ? "Open dashboard" : "Start your workspace", user_signed_in? ? dashboard_path : new_user_registration_path, class: "button") %>
-        <%= link_to(user_signed_in? ? "View pricing" : "Sign in", user_signed_in? ? pricing_path : new_user_session_path, class: "button button--ghost") %>
+        <%= link_to primary_cta_label, primary_cta_path, class: "button" %>
+        <%= link_to "See pricing", root_path(anchor: "pricing"), class: "button button--ghost" %>
       </div>
 
-      <div class="hero-metrics">
-        <div class="metric-chip">
-          <strong>Capture</strong>
-          <span>Approvals, deposits, and confirmations from one record.</span>
-        </div>
-        <div class="metric-chip">
-          <strong>Protect</strong>
-          <span>Policy acknowledgments stay tied to the underlying job.</span>
-        </div>
-        <div class="metric-chip">
-          <strong>Recover</strong>
-          <span>Failed payments and overdue invoices surface early.</span>
-        </div>
-        <div class="metric-chip">
-          <strong>Reuse</strong>
-          <span>Testimonials and evidence packets come from the same history.</span>
-        </div>
+      <div class="hero-badges">
+        <span class="status-pill status-pill--forest">Protect deposits and cancellation policies</span>
+        <span class="status-pill status-pill--forest">Defend chargebacks with a clean timeline</span>
+        <span class="status-pill status-pill--soft">Look organized before things get weird</span>
       </div>
-    </article>
 
-    <div class="hero-stack">
-      <article class="hero-panel hero-panel--timeline">
-        <p class="eyebrow">Timeline-first workspace</p>
-        <h2>One record holds the promise and the proof.</h2>
+      <div class="proof-chip-group" aria-label="Examples of proof stored in Dossier">
+        <% @proof_examples.each do |item| %>
+          <span class="proof-chip"><%= item %></span>
+        <% end %>
+      </div>
+    </div>
 
-        <div class="timeline-preview">
-          <div class="timeline-preview__item">
-            <span class="timeline-preview__stamp">Deposit requested</span>
-            <strong>Action link sent and written to the ledger.</strong>
-            <p>No chasing screenshots or inbox archaeology.</p>
+    <div class="home-hero__visual">
+      <article class="proof-window">
+        <div class="proof-window__topbar">
+          <div>
+            <p class="proof-window__kicker">Client record</p>
+            <h2>Kitchen refresh for Maya Flores</h2>
           </div>
-          <div class="timeline-preview__item">
-            <span class="timeline-preview__stamp">Appointment confirmed</span>
-            <strong>Policies and confirmations sit beside the job.</strong>
-            <p>Operators can see what was acknowledged before the work starts.</p>
-          </div>
-          <div class="timeline-preview__item">
-            <span class="timeline-preview__stamp">Invoice at risk</span>
-            <strong>Recovery work starts from the same customer history.</strong>
-            <p>Payment attempts, disputes, and case notes stay connected.</p>
+          <span class="status-pill status-pill--warn">Dispute-ready</span>
+        </div>
+
+        <div class="proof-window__body">
+          <section class="proof-window__panel proof-window__panel--timeline">
+            <p class="proof-window__section-label">Client Timeline</p>
+
+            <div class="proof-event proof-event--forest">
+              <strong>Estimate approved</strong>
+              <span>Signed scope and price confirmed on April 2</span>
+            </div>
+            <div class="proof-event">
+              <strong>Deposit paid</strong>
+              <span>Card receipt stored with the booking note</span>
+            </div>
+            <div class="proof-event">
+              <strong>Before-and-after photos uploaded</strong>
+              <span>Timestamped images attached to the finished job</span>
+            </div>
+            <div class="proof-event proof-event--clay">
+              <strong>Charge disputed</strong>
+              <span>Timeline and evidence packet ready to export</span>
+            </div>
+          </section>
+
+          <div class="proof-window__stack">
+            <section class="proof-window__panel">
+              <p class="proof-window__section-label">Proof Vault</p>
+              <ul class="proof-file-list">
+                <li><span>PDF</span><strong>Signed cancellation policy</strong></li>
+                <li><span>INV</span><strong>Deposit receipt</strong></li>
+                <li><span>IMG</span><strong>Before-and-after photos</strong></li>
+                <li><span>MSG</span><strong>Client approval thread</strong></li>
+              </ul>
+            </section>
+
+            <section class="proof-window__panel proof-window__panel--accent">
+              <p class="proof-window__section-label">Protection snapshot</p>
+              <strong>No-show and cancellation terms acknowledged</strong>
+              <p>Stored before the appointment was confirmed, not after the problem started.</p>
+
+              <div class="proof-window__summary">
+                <div>
+                  <span>7 proof items</span>
+                  <strong>Ready for export</strong>
+                </div>
+                <div>
+                  <span>1 clean packet</span>
+                  <strong>Bank or client response</strong>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
       </article>
+    </div>
+  </section>
 
-      <article class="hero-panel hero-panel--aside">
-        <p class="eyebrow">What operators get</p>
-        <ul class="hero-list">
-          <li>Customers, jobs, appointments, invoices, and events all scoped to the workspace.</li>
-          <li>Action links for deposits, confirmations, and acknowledgments without bolt-on clutter.</li>
-          <li>Evidence packets and testimonial requests ready when the work needs to be defended or reused.</li>
+  <section class="story-section story-section--trust">
+    <div class="section-intro section-intro--narrow">
+      <p class="eyebrow">Trust framing</p>
+      <h2>Made for people who cannot shrug off lost income.</h2>
+      <p>
+        Dossier is built for the operators who deal with flaky clients, disputed charges,
+        no-shows, scope changes, and payment chaos without a full back office behind them.
+      </p>
+    </div>
+
+    <div class="audience-strip" aria-label="Dossier audiences">
+      <% @audience_segments.each do |segment| %>
+        <span class="audience-pill"><%= segment %></span>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="story-section" id="how-it-works">
+    <div class="section-intro">
+      <p class="eyebrow">Why people switch</p>
+      <h2>Manual proof falls apart the moment a client changes the story.</h2>
+      <p>
+        If your record is split across text threads, invoices, email, notes, cloud folders,
+        and camera roll screenshots, you do not have a clean record. You have fragments.
+      </p>
+    </div>
+
+    <div class="comparison-board">
+      <article class="comparison-card comparison-card--manual">
+        <p class="eyebrow">Manual chaos</p>
+        <h3>The usual scramble</h3>
+        <ul>
+          <li>Search five places to rebuild the same conversation.</li>
+          <li>Hope the deposit policy was actually sent before the client pushes back.</li>
+          <li>Explain your memory instead of showing a clean timeline.</li>
+        </ul>
+      </article>
+
+      <article class="comparison-card comparison-card--dossier">
+        <p class="eyebrow">Dossier clarity</p>
+        <h3>What changes</h3>
+        <ul>
+          <li>One client record keeps the promise, the work, the money, and the proof together.</li>
+          <li>Deposits, cancellations, approvals, and delivery proof stay attached to the job that created them.</li>
+          <li>Export a clean packet when the charge is disputed instead of improvising under pressure.</li>
         </ul>
       </article>
     </div>
   </section>
 
-  <section class="marketing-section marketing-section--spacious">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">Platform</p>
-        <h2>Built around how service businesses actually lose and recover money.</h2>
-      </div>
-      <p class="section-note">Dossier keeps the customer record, the money record, and the proof record in the same operating surface.</p>
+  <section class="story-section">
+    <div class="section-intro">
+      <p class="eyebrow">Product modules</p>
+      <h2>Everything points back to proof, protection, and getting paid.</h2>
+      <p>
+        Dossier is not a bloated operations suite. It is a tight set of tools for keeping your side
+        of the story organized, professional, and ready when someone changes theirs.
+      </p>
     </div>
 
-    <div class="feature-grid feature-grid--marketing">
+    <div class="module-grid">
       <% @features.each do |key, feature| %>
-        <article class="feature-card feature-card--marketing">
-          <p class="eyebrow"><%= feature[:title] %></p>
+        <article class="module-card">
+          <div class="module-card__header">
+            <p class="eyebrow"><%= feature[:title] %></p>
+            <span class="status-pill status-pill--soft"><%= feature[:label] %></span>
+          </div>
           <h3><%= feature[:headline] %></h3>
           <p><%= feature[:body] %></p>
-          <ul class="feature-points">
-            <% feature[:bullets].first(2).each do |bullet| %>
+
+          <ul class="module-card__list">
+            <% feature[:bullets].each do |bullet| %>
               <li><%= bullet %></li>
             <% end %>
           </ul>
-          <%= link_to "Explore #{feature[:title]}", platform_feature_path(key), class: "inline-link" %>
+
+          <%= link_to "See #{feature[:title]}", platform_feature_path(key.to_s.dasherize), class: "inline-link" %>
         </article>
       <% end %>
     </div>
   </section>
 
-  <section class="marketing-section marketing-section--spacious">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">Why Dossier</p>
-        <h2>From small biz to big deal, with evidence that still reads clearly under pressure.</h2>
-      </div>
+  <section class="story-section story-section--showcase">
+    <div class="section-intro">
+      <p class="eyebrow">What the product makes obvious</p>
+      <h2>Store proof before the dispute. Use it when the pressure shows up.</h2>
+      <p>
+        Dossier is built around the exact moments small businesses usually lose time, money,
+        and credibility: booking, approval, delivery, payment follow-up, and dispute defense.
+      </p>
     </div>
 
-    <div class="pillars-grid pillars-grid--contrast">
-      <article class="pillar-card pillar-card--dark">
-        <h3>Timeline-first</h3>
-        <p>Every workflow centers on a structured, append-only ledger of customer actions instead of scattered notes and loose screenshots.</p>
+    <div class="showcase-grid">
+      <article class="showcase-card showcase-card--wide">
+        <p class="eyebrow">Before the job</p>
+        <h3>Keep the booking, deposit, and policy trail tight.</h3>
+        <div class="showcase-list">
+          <div>
+            <span>Estimate</span>
+            <strong>Approved by client</strong>
+          </div>
+          <div>
+            <span>Deposit</span>
+            <strong>Receipt saved to the record</strong>
+          </div>
+          <div>
+            <span>Policy</span>
+            <strong>Cancellation terms acknowledged</strong>
+          </div>
+        </div>
       </article>
-      <article class="pillar-card">
-        <h3>Protection-ready</h3>
-        <p>Deposits, confirmations, and policy acknowledgments are modeled as first-class records and signed links from day one.</p>
+
+      <article class="showcase-card">
+        <p class="eyebrow">During the work</p>
+        <h3>Keep proof of delivery while the details are fresh.</h3>
+        <div class="showcase-list">
+          <div>
+            <span>Files</span>
+            <strong>Photos, notes, and receipts stay attached</strong>
+          </div>
+          <div>
+            <span>Messages</span>
+            <strong>Approvals and changes sit in the same story</strong>
+          </div>
+        </div>
       </article>
-      <article class="pillar-card">
-        <h3>Recovery-minded</h3>
-        <p>Failed payments, overdue invoices, disputes, and case follow-up stay attached to the same underlying work history.</p>
+
+      <article class="showcase-card showcase-card--contrast">
+        <p class="eyebrow">After the problem</p>
+        <h3>Answer disputes with a clean packet, not a panic search.</h3>
+        <div class="showcase-list">
+          <div>
+            <span>Timeline</span>
+            <strong>Ordered events that read clearly</strong>
+          </div>
+          <div>
+            <span>Export</span>
+            <strong>One packet for the bank, client, or case file</strong>
+          </div>
+        </div>
       </article>
     </div>
   </section>
 
-  <section class="cta-banner">
-    <div>
-      <p class="eyebrow">Start clean</p>
-      <h2>Stand up a serious workspace before the next missed deposit or overdue invoice becomes a story.</h2>
+  <section class="story-section" id="use-cases">
+    <div class="section-intro">
+      <p class="eyebrow">Use cases</p>
+      <h2>Built for work that gets questioned after the fact.</h2>
+      <p>
+        Whether you book appointments, send invoices, deliver files, or manage scope changes,
+        Dossier helps you keep a cleaner record than your inbox ever will.
+      </p>
     </div>
+
+    <div class="use-case-grid">
+      <% @use_cases.each do |use_case| %>
+        <article class="use-case-card">
+          <h3><%= use_case[:title] %></h3>
+          <p><%= use_case[:body] %></p>
+        </article>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="story-section story-section--pricing" id="pricing">
+    <div class="section-intro">
+      <p class="eyebrow">Pricing</p>
+      <h2>Accessible pricing for people who actually feel the loss.</h2>
+      <p>
+        Start small, look more legitimate immediately, and upgrade when dispute pressure,
+        staff handoffs, or volume make the shared record even more valuable.
+      </p>
+    </div>
+
+    <%= render "pricing_cards", plans: @plans %>
+
+    <div class="inclusion-strip">
+      <% @plan_inclusions.each do |item| %>
+        <span class="inclusion-pill"><%= item %></span>
+      <% end %>
+    </div>
+
+    <article class="support-note">
+      <p class="eyebrow">Optional add-on</p>
+      <h3><%= @recovery_add_on[:title] %></h3>
+      <p><%= @recovery_add_on[:body] %></p>
+      <%= link_to "See full pricing", pricing_path, class: "inline-link" %>
+    </article>
+  </section>
+
+  <section class="story-section" id="faq">
+    <div class="section-intro">
+      <p class="eyebrow">FAQ</p>
+      <h2>Questions people ask before they trust a tool with their proof.</h2>
+    </div>
+
+    <%= render "faq_list", faqs: @faqs %>
+  </section>
+
+  <section class="final-cta">
+    <div>
+      <p class="eyebrow">Start before the dispute</p>
+      <h2>Keep your proof in one place before the story changes.</h2>
+      <p>
+        Dossier helps hard-working operators protect income, document the work,
+        and look prepared the moment someone pushes back.
+      </p>
+    </div>
+
     <div class="page-actions">
-      <%= link_to(user_signed_in? ? "Open dashboard" : "Create account", user_signed_in? ? dashboard_path : new_user_registration_path, class: "button") %>
-      <%= link_to "View pricing", pricing_path, class: "button button--ghost" %>
+      <%= link_to primary_cta_label, primary_cta_path, class: "button" %>
+      <%= link_to "See how Dossier works", pricing_path, class: "button button--ghost" %>
     </div>
   </section>
 </div>

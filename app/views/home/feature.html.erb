@@ -1,19 +1,46 @@
-<div class="public-page">
+<% content_for :title, "#{@feature[:title]} | Dossier" %>
+<% primary_cta_label = user_signed_in? ? "Open dashboard" : "Start protecting your work" %>
+<% primary_cta_path = user_signed_in? ? dashboard_path : new_user_registration_path %>
+
+<div class="public-page public-page--feature">
   <%= render "shared/public_nav" %>
 
-  <section class="page-hero page-hero--compact">
-    <p class="eyebrow"><%= @feature[:title] %></p>
-    <h1><%= @feature[:headline] %></h1>
-    <p class="lede"><%= @feature[:body] %></p>
+  <section class="page-hero pricing-hero">
+    <div class="section-intro section-intro--narrow">
+      <p class="eyebrow"><%= @feature[:title] %></p>
+      <h1><%= @feature[:headline] %></h1>
+      <p class="lede"><%= @feature[:body] %></p>
+    </div>
+
+    <div class="hero-actions">
+      <%= link_to primary_cta_label, primary_cta_path, class: "button" %>
+      <%= link_to "See pricing", pricing_path, class: "button button--ghost" %>
+    </div>
   </section>
 
-  <section class="marketing-section marketing-section--spacious">
-    <div class="detail-grid detail-grid--stacked">
+  <section class="story-section">
+    <div class="module-grid module-grid--detail">
       <% @feature[:bullets].each do |bullet| %>
-        <article class="detail-card">
+        <article class="module-card">
           <p><%= bullet %></p>
         </article>
       <% end %>
+    </div>
+  </section>
+
+  <section class="final-cta">
+    <div>
+      <p class="eyebrow">Keep it clean</p>
+      <h2><%= @feature[:title] %> works best when the record starts early.</h2>
+      <p>
+        The more proof you store before a payment issue or client conflict starts,
+        the easier it is to protect your work and respond clearly later.
+      </p>
+    </div>
+
+    <div class="page-actions">
+      <%= link_to primary_cta_label, primary_cta_path, class: "button" %>
+      <%= link_to "Back to homepage", root_path, class: "button button--ghost" %>
     </div>
   </section>
 </div>

@@ -1,0 +1,27 @@
+<% primary_cta_label = user_signed_in? ? "Open dashboard" : "Start protecting your work" %>
+<% primary_cta_path = user_signed_in? ? dashboard_path : new_user_registration_path %>
+
+<div class="plan-grid">
+  <% plans.each do |plan| %>
+    <article class="plan-card <%= "plan-card--featured" if plan[:featured] %>">
+      <div class="plan-card__header">
+        <div>
+          <p class="eyebrow"><%= plan[:name] %></p>
+          <h3><%= plan[:audience] %></h3>
+        </div>
+        <span class="status-pill <%= plan[:featured] ? "status-pill--brass" : "status-pill--soft" %>"><%= plan[:badge] %></span>
+      </div>
+
+      <p class="plan-card__price"><%= plan[:price] %></p>
+      <p class="plan-card__description"><%= plan[:description] %></p>
+
+      <ul class="plan-card__highlights">
+        <% plan[:highlights].each do |highlight| %>
+          <li><%= highlight %></li>
+        <% end %>
+      </ul>
+
+      <%= link_to primary_cta_label, primary_cta_path, class: "button button--full" %>
+    </article>
+  <% end %>
+</div>

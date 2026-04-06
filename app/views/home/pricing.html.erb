@@ -1,23 +1,105 @@
-<div class="public-page">
+<% content_for :title, "Pricing | Dossier" %>
+<% primary_cta_label = user_signed_in? ? "Open dashboard" : "Start protecting your work" %>
+<% primary_cta_path = user_signed_in? ? dashboard_path : new_user_registration_path %>
+
+<div class="public-page public-page--pricing">
   <%= render "shared/public_nav" %>
 
-  <section class="page-hero page-hero--compact">
-    <p class="eyebrow">Pricing</p>
-    <h1>Launch-ready pricing for operators who need proof, not software theater.</h1>
-    <p class="lede">These tiers map to the operating pressure, not vanity features: capture the work, protect the promise, and recover the money when something slips.</p>
+  <section class="page-hero pricing-hero">
+    <div class="section-intro section-intro--narrow">
+      <p class="eyebrow">Pricing</p>
+      <h1>Simple pricing for cleaner records and safer payments.</h1>
+      <p class="lede">
+        Pick the plan that matches how much money, proof, and team handoff pressure you carry.
+        The value should make sense in under 30 seconds.
+      </p>
+    </div>
+
+    <div class="hero-actions">
+      <%= link_to primary_cta_label, primary_cta_path, class: "button" %>
+      <%= link_to "Back to homepage", root_path, class: "button button--ghost" %>
+    </div>
   </section>
 
-  <section class="marketing-section marketing-section--spacious">
-    <div class="pricing-grid pricing-grid--stacked">
-      <% @plans.each_with_index do |plan, index| %>
-        <article class="pricing-card <%= "pricing-card--featured" if index == 1 %>">
-          <p class="eyebrow"><%= plan[:name] %></p>
-          <h2><%= plan[:price] %><span>/month</span></h2>
-          <p><%= plan[:audience] %></p>
-          <div class="pricing-card__note"><%= plan[:note] %></div>
-          <%= link_to(user_signed_in? ? "Open dashboard" : "Start with #{plan[:name]}", user_signed_in? ? dashboard_path : new_user_registration_path, class: "button button--full") %>
-        </article>
+  <section class="story-section story-section--pricing">
+    <%= render "pricing_cards", plans: @plans %>
+  </section>
+
+  <section class="story-section">
+    <div class="section-intro">
+      <p class="eyebrow">What changes by plan</p>
+      <h2>Clear enough to compare at a glance.</h2>
+      <p>
+        Dossier keeps the core story simple. Higher plans add stronger protection,
+        better shared visibility, and cleaner recovery support when the stakes grow.
+      </p>
+    </div>
+
+    <div class="comparison-table-wrapper">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Included</th>
+            <% @plans.each do |plan| %>
+              <th><%= plan[:name] %></th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% @comparison_rows.each do |row| %>
+            <tr>
+              <th scope="row"><%= row[:label] %></th>
+              <% row[:values].each do |value| %>
+                <td><span class="comparison-pill"><%= value %></span></td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="story-section">
+    <div class="section-intro">
+      <p class="eyebrow">Every plan includes</p>
+      <h2>The basics should already make you look more prepared.</h2>
+    </div>
+
+    <div class="inclusion-strip">
+      <% @plan_inclusions.each do |item| %>
+        <span class="inclusion-pill"><%= item %></span>
       <% end %>
+    </div>
+
+    <article class="support-note">
+      <p class="eyebrow">Optional add-on</p>
+      <h3><%= @recovery_add_on[:title] %></h3>
+      <p><%= @recovery_add_on[:body] %></p>
+    </article>
+  </section>
+
+  <section class="story-section" id="faq">
+    <div class="section-intro">
+      <p class="eyebrow">FAQ</p>
+      <h2>Questions that come up before someone signs up.</h2>
+    </div>
+
+    <%= render "faq_list", faqs: @faqs %>
+  </section>
+
+  <section class="final-cta">
+    <div>
+      <p class="eyebrow">Ready to start</p>
+      <h2>Get organized before the next cancellation, chargeback, or payment chase.</h2>
+      <p>
+        Dossier is built to make your business feel more protected, more credible,
+        and easier to defend when the money is on the line.
+      </p>
+    </div>
+
+    <div class="page-actions">
+      <%= link_to primary_cta_label, primary_cta_path, class: "button" %>
+      <%= link_to "See the homepage", root_path, class: "button button--ghost" %>
     </div>
   </section>
 </div>
