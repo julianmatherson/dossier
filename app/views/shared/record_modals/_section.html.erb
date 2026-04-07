@@ -1,0 +1,39 @@
+<% section_classes = [ "record-modal__section", local_assigns[:class_name] ].compact.join(" ") %>
+<% section_eyebrow = local_assigns[:eyebrow] %>
+<% section_title = local_assigns[:title] %>
+<% section_subtitle = local_assigns[:subtitle] %>
+<% section_aside = local_assigns[:aside] %>
+<% section_status = local_assigns[:status] %>
+<% title_tag = local_assigns[:title_tag] || :h3 %>
+<% title_classes = [ "record-modal__section-title", ("record-modal__section-title--strong" if local_assigns[:emphasize_title]) ].compact.join(" ") %>
+
+<section class="<%= section_classes %>">
+  <% if section_eyebrow.present? || section_title.present? || section_subtitle.present? || section_aside.present? || section_status.present? %>
+    <div class="record-modal__section-header">
+      <div class="record-modal__section-copy">
+        <% if section_eyebrow.present? %>
+          <p class="eyebrow"><%= section_eyebrow %></p>
+        <% end %>
+
+        <% if section_title.present? %>
+          <%= content_tag(title_tag, section_title, class: title_classes) %>
+        <% end %>
+
+        <% if section_subtitle.present? %>
+          <p class="record-modal__section-subtitle"><%= section_subtitle %></p>
+        <% end %>
+      </div>
+
+      <% if section_aside.present? || section_status.present? %>
+        <div class="record-modal__section-aside">
+          <%= section_aside if section_aside.present? %>
+          <% if section_status.present? %>
+            <%= render "shared/record_modals/status_pill", value: section_status %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= yield %>
+</section>

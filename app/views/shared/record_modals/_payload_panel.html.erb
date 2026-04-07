@@ -1,0 +1,22 @@
+<% panel_classes = [ "record-modal__panel", "record-modal__panel--payload", local_assigns[:class_name] ].compact.join(" ") %>
+
+<section class="<%= panel_classes %>">
+  <% if local_assigns[:label].present? %>
+    <strong class="record-modal__panel-label"><%= label %></strong>
+  <% end %>
+
+  <% if local_assigns.key?(:content) %>
+    <% if content.present? %>
+      <pre class="record-modal__payload"><%= content %></pre>
+    <% else %>
+      <div class="empty-state">
+        <h3><%= local_assigns[:empty_title] || "No payload attached" %></h3>
+        <p><%= local_assigns[:empty_message] || "This record does not currently carry additional metadata." %></p>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="record-modal__panel-body">
+      <%= yield %>
+    </div>
+  <% end %>
+</section>

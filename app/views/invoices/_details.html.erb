@@ -4,210 +4,135 @@
 <% policy_terms = Array(@invoice.policy_snapshot_jsonb) %>
 <% custom_fields = Array(@invoice.custom_fields_jsonb) %>
 <% company_name = @invoice_profile&.company_name_or_default || current_workspace.name %>
+<% workflow_profile_state = @invoice_profile.present? ? "Configured" : "Not configured" %>
 
-<div class="page-actions record-actions">
-  <% if turbo_frame_request? %>
-    <%= link_to "Open page", workspace_invoice_path(workspace_slug: current_workspace.slug, id: @invoice), class: "button button--ghost", data: { turbo_frame: "_top" } %>
+<div class="record-modal">
+  <%= render "shared/record_modals/actions" do %>
+    <% if turbo_frame_request? %>
+      <%= link_to "Open page", workspace_invoice_path(workspace_slug: current_workspace.slug, id: @invoice), class: "button button--ghost", data: { turbo_frame: "_top" } %>
+    <% end %>
+    <%= link_to edit_workspace_invoice_path(workspace_slug: current_workspace.slug, id: @invoice), class: "icon-action icon-action--edit", data: edit_link_data, aria: { label: "Edit invoice" }, title: "Edit invoice" do %>
+      <%= action_icon(:edit) %>
+      <span class="sr-only">Edit invoice</span>
+    <% end %>
+    <%= button_to workspace_invoice_path(workspace_slug: current_workspace.slug, id: @invoice), method: :delete, class: "icon-action icon-action--danger", form: { data: delete_form_data }, aria: { label: "Delete invoice" }, title: "Delete invoice" do %>
+      <%= action_icon(:trash) %>
+      <span class="sr-only">Delete invoice</span>
+    <% end %>
+    <% unless turbo_frame_request? %>
+      <%= link_to "Invoice setup", edit_workspace_settings_invoice_workflow_path(workspace_slug: current_workspace.slug), class: "button button--ghost" %>
+    <% end %>
   <% end %>
-  <%= link_to edit_workspace_invoice_path(workspace_slug: current_workspace.slug, id: @invoice), class: "icon-action icon-action--edit", data: edit_link_data, aria: { label: "Edit invoice" }, title: "Edit invoice" do %>
-    <%= action_icon(:edit) %>
-    <span class="sr-only">Edit invoice</span>
+
+  <%= render "shared/record_modals/section",
+             eyebrow: "Billing",
+             title: "Invoice details",
+             status: @invoice.status do %>
+    <%= render "shared/record_modals/detail_grid" do %>
+      <%= render "shared/record_modals/detail_item", label: "From" do %>
+        <div class="record-modal__value-stack">
+          <span><%= company_name %></span>
+          <% if @invoice_profile&.company_email.present? %>
+            <span><%= @invoice_profile.company_email %></span>
+          <% end %>
+          <% if @invoice_profile&.company_phone.present? %>
+            <span><%= @invoice_profile.company_phone %></span>
+          <% end %>
+          <% if @invoice_profile&.company_address.present? %>
+            <%= simple_format(@invoice_profile.company_address, {}, wrapper_tag: "div") %>
+          <% end %>
+        </div>
+      <% end %>
+      <%= render "shared/record_modals/detail_item", label: "Bill to" do %>
+        <div class="record-modal__value-stack">
+          <span><%= @invoice.customer.display_name %></span>
+          <% if @invoice.customer.email.present? %>
+            <span><%= @invoice.customer.email %></span>
+          <% end %>
+          <% if @invoice.customer.phone.present? %>
+            <span><%= @invoice.customer.phone %></span>
+          <% end %>
+        </div>
+      <% end %>
+      <%= render "shared/record_modals/detail_item", label: "Job" do %>
+        <% if @invoice.job.present? %>
+          <%= link_to @invoice.job.title, workspace_job_path(workspace_slug: current_workspace.slug, id: @invoice.job), class: "inline-link", data: modal_link_data %>
+        <% else %>
+          Not attached
+        <% end %>
+      <% end %>
+      <%= render "shared/record_modals/detail_item", label: "Due on", value: @invoice.due_on.present? ? l(@invoice.due_on, format: :long) : "Not set" %>
+      <%= render "shared/record_modals/detail_item", label: "Total", value: money_cents(@invoice.total_cents) %>
+      <%= render "shared/record_modals/detail_item", label: "Balance", value: money_cents(@invoice.balance_cents) %>
+      <%= render "shared/record_modals/detail_item", label: "Issued", value: @invoice.issued_at.present? ? l(@invoice.issued_at, format: :long) : "Not issued" %>
+      <%= render "shared/record_modals/detail_item", label: "Paid", value: @invoice.paid_at.present? ? l(@invoice.paid_at, format: :long) : "Not paid" %>
+    <% end %>
   <% end %>
-  <%= button_to workspace_invoice_path(workspace_slug: current_workspace.slug, id: @invoice), method: :delete, class: "icon-action icon-action--danger", form: { data: delete_form_data }, aria: { label: "Delete invoice" }, title: "Delete invoice" do %>
-    <%= action_icon(:trash) %>
-    <span class="sr-only">Delete invoice</span>
+
+  <%= render "shared/record_modals/section",
+             eyebrow: "Workflow",
+             title: "Generation context" do %>
+    <%= render "shared/record_modals/detail_grid" do %>
+      <%= render "shared/record_modals/detail_item", label: "Customer" do %>
+        <%= link_to @invoice.customer.display_name, workspace_customer_path(workspace_slug: current_workspace.slug, id: @invoice.customer), class: "inline-link", data: modal_link_data %>
+      <% end %>
+      <%= render "shared/record_modals/detail_item", label: "Custom fields snapped", value: custom_fields.count %>
+      <%= render "shared/record_modals/detail_item", label: "Policies attached", value: policy_terms.count %>
+      <%= render "shared/record_modals/detail_item", label: "Workflow profile", value: workflow_profile_state %>
+    <% end %>
   <% end %>
-  <% unless turbo_frame_request? %>
-    <%= link_to "Invoice setup", edit_workspace_settings_invoice_workflow_path(workspace_slug: current_workspace.slug), class: "button button--ghost" %>
+
+  <%= render "shared/record_modals/section",
+             eyebrow: "Recovery",
+             title: "Collection context" do %>
+    <%= render "shared/record_modals/detail_grid" do %>
+      <%= render "shared/record_modals/detail_item", label: "Payments logged", value: @payments.count %>
+      <%= render "shared/record_modals/detail_item", label: "Attempts logged", value: @payment_attempts.count %>
+      <%= render "shared/record_modals/detail_item", label: "Latest payment", value: @payments.first&.paid_at.present? ? l(@payments.first.paid_at, format: :short) : "None yet" %>
+      <%= render "shared/record_modals/detail_item", label: "Latest attempt", value: @payment_attempts.first&.attempted_at.present? ? l(@payment_attempts.first.attempted_at, format: :short) : "None yet" %>
+    <% end %>
+  <% end %>
+
+  <% if custom_fields.any? %>
+    <%= render "shared/record_modals/section",
+               eyebrow: "Fields",
+               title: "Custom fields" do %>
+      <%= render "shared/record_modals/detail_grid" do %>
+        <% custom_fields.each do |field| %>
+          <%= render "shared/record_modals/detail_item", label: field["label"], value: field["value"].presence || "Not provided" %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% if @invoice.notes.present? %>
+    <%= render "shared/record_modals/notes_panel", label: "Message" do %>
+      <%= simple_format(@invoice.notes) %>
+    <% end %>
+  <% end %>
+
+  <% if @invoice_profile&.default_terms.present? || policy_terms.any? %>
+    <%= render "shared/record_modals/notes_panel", label: "Terms and acknowledgments" do %>
+      <% if @invoice_profile&.default_terms.present? %>
+        <%= simple_format(@invoice_profile.default_terms) %>
+      <% end %>
+
+      <% if policy_terms.any? %>
+        <div class="record-modal__panel-stack">
+          <% policy_terms.each do |term| %>
+            <% acknowledged_at = term["acknowledged_at"].present? ? Time.zone.parse(term["acknowledged_at"]) : nil %>
+
+            <article class="record-modal__panel-item">
+              <strong><%= term["name"] %></strong>
+              <p class="record-modal__panel-meta"><%= term["category"].to_s.humanize %> v<%= term["version"] %></p>
+              <p><%= term["body"] %></p>
+              <p class="record-modal__panel-meta">
+                <%= acknowledged_at.present? ? "Acknowledged #{l(acknowledged_at, format: :long)}" : "Acknowledged" %>
+              </p>
+            </article>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
   <% end %>
 </div>
-
-<section class="content-grid">
-  <article class="panel invoice-sheet">
-    <div class="invoice-sheet__header">
-      <div class="invoice-brand">
-        <% if @invoice_profile&.company_logo&.attached? %>
-          <%= image_tag @invoice_profile.company_logo, alt: "#{company_name} logo", class: "invoice-brand__logo" %>
-        <% else %>
-          <div class="invoice-brand__mark"><%= company_name.first(2).upcase %></div>
-        <% end %>
-
-        <div>
-          <p class="eyebrow">Branded invoice</p>
-          <h2><%= @invoice.number %></h2>
-          <p><%= @invoice.summary.presence || @invoice.customer.display_name %></p>
-        </div>
-      </div>
-
-      <%= status_badge(@invoice.status) %>
-    </div>
-
-    <div class="invoice-sheet__meta">
-      <div class="invoice-sheet__party">
-        <span class="invoice-sheet__label">From</span>
-        <strong><%= company_name %></strong>
-        <% if @invoice_profile&.company_email.present? %>
-          <span><%= @invoice_profile.company_email %></span>
-        <% end %>
-        <% if @invoice_profile&.company_phone.present? %>
-          <span><%= @invoice_profile.company_phone %></span>
-        <% end %>
-        <% if @invoice_profile&.company_address.present? %>
-          <%= simple_format(@invoice_profile.company_address, {}, wrapper_tag: "div") %>
-        <% end %>
-      </div>
-
-      <div class="invoice-sheet__party">
-        <span class="invoice-sheet__label">Bill to</span>
-        <strong><%= @invoice.customer.display_name %></strong>
-        <% if @invoice.customer.email.present? %>
-          <span><%= @invoice.customer.email %></span>
-        <% end %>
-        <% if @invoice.customer.phone.present? %>
-          <span><%= @invoice.customer.phone %></span>
-        <% end %>
-      </div>
-    </div>
-
-    <div class="details-grid">
-      <div>
-        <strong>Job</strong>
-        <span>
-          <% if @invoice.job.present? %>
-            <%= link_to @invoice.job.title, workspace_job_path(workspace_slug: current_workspace.slug, id: @invoice.job), class: "inline-link", data: modal_link_data %>
-          <% else %>
-            Not attached
-          <% end %>
-        </span>
-      </div>
-      <div>
-        <strong>Due on</strong>
-        <span><%= @invoice.due_on.present? ? l(@invoice.due_on, format: :long) : "Not set" %></span>
-      </div>
-      <div>
-        <strong>Total</strong>
-        <span><%= money_cents(@invoice.total_cents) %></span>
-      </div>
-      <div>
-        <strong>Balance</strong>
-        <span><%= money_cents(@invoice.balance_cents) %></span>
-      </div>
-      <div>
-        <strong>Issued</strong>
-        <span><%= @invoice.issued_at.present? ? l(@invoice.issued_at, format: :long) : "Not issued" %></span>
-      </div>
-      <div>
-        <strong>Paid</strong>
-        <span><%= @invoice.paid_at.present? ? l(@invoice.paid_at, format: :long) : "Not paid" %></span>
-      </div>
-    </div>
-
-    <% if custom_fields.any? %>
-      <section class="invoice-sheet__section">
-        <h3>Custom fields</h3>
-        <div class="invoice-key-values">
-          <% custom_fields.each do |field| %>
-            <div>
-              <strong><%= field["label"] %></strong>
-              <span><%= field["value"].presence || "Not provided" %></span>
-            </div>
-          <% end %>
-        </div>
-      </section>
-    <% end %>
-
-    <% if @invoice.notes.present? %>
-      <section class="invoice-sheet__section">
-        <h3>Message</h3>
-        <%= simple_format(@invoice.notes) %>
-      </section>
-    <% end %>
-
-    <% if @invoice_profile&.default_terms.present? || policy_terms.any? %>
-      <section class="invoice-sheet__section">
-        <h3>Terms and acknowledgments</h3>
-
-        <% if @invoice_profile&.default_terms.present? %>
-          <%= simple_format(@invoice_profile.default_terms) %>
-        <% end %>
-
-        <% if policy_terms.any? %>
-          <div class="invoice-sheet__policy-list">
-            <% policy_terms.each do |term| %>
-              <% acknowledged_at = term["acknowledged_at"].present? ? Time.zone.parse(term["acknowledged_at"]) : nil %>
-
-              <article class="invoice-policy">
-                <div class="invoice-policy__header">
-                  <strong><%= term["name"] %></strong>
-                  <span><%= term["category"].to_s.humanize %> v<%= term["version"] %></span>
-                </div>
-                <p><%= term["body"] %></p>
-                <span class="invoice-policy__meta">
-                  <%= acknowledged_at.present? ? "Acknowledged #{l(acknowledged_at, format: :long)}" : "Acknowledged" %>
-                </span>
-              </article>
-            <% end %>
-          </div>
-        <% end %>
-      </section>
-    <% end %>
-  </article>
-
-  <div class="hero-stack">
-    <article class="panel">
-      <div class="panel__header">
-        <div>
-          <p class="eyebrow">Workflow</p>
-          <h2>Generation context</h2>
-        </div>
-      </div>
-
-      <div class="details-grid">
-        <div>
-          <strong>Customer</strong>
-          <span><%= link_to @invoice.customer.display_name, workspace_customer_path(workspace_slug: current_workspace.slug, id: @invoice.customer), class: "inline-link", data: modal_link_data %></span>
-        </div>
-        <div>
-          <strong>Custom fields snapped</strong>
-          <span><%= custom_fields.count %></span>
-        </div>
-        <div>
-          <strong>Policies attached</strong>
-          <span><%= policy_terms.count %></span>
-        </div>
-        <div>
-          <strong>Workflow profile</strong>
-          <span><%= @invoice_profile.present? ? "Configured" : "Not configured" %></span>
-        </div>
-      </div>
-    </article>
-
-    <article class="panel">
-      <div class="panel__header">
-        <div>
-          <p class="eyebrow">Recovery</p>
-          <h2>Collection context</h2>
-        </div>
-      </div>
-
-      <div class="details-grid">
-        <div>
-          <strong>Payments logged</strong>
-          <span><%= @payments.count %></span>
-        </div>
-        <div>
-          <strong>Attempts logged</strong>
-          <span><%= @payment_attempts.count %></span>
-        </div>
-        <div>
-          <strong>Latest payment</strong>
-          <span><%= @payments.first&.paid_at.present? ? l(@payments.first.paid_at, format: :short) : "None yet" %></span>
-        </div>
-        <div>
-          <strong>Latest attempt</strong>
-          <span><%= @payment_attempts.first&.attempted_at.present? ? l(@payment_attempts.first.attempted_at, format: :short) : "None yet" %></span>
-        </div>
-      </div>
-    </article>
-  </div>
-</section>

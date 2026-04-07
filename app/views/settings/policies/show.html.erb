@@ -1,6 +1,6 @@
 <% if turbo_frame_request? %>
   <%= turbo_frame_tag "modal" do %>
-    <%= render "shared/modal",
+    <%= render "shared/record_modals/shell",
                eyebrow: "Settings",
                title: @policy_template.name,
                description: "#{@policy_template.category.humanize} · #{@policy_template.content_mode.humanize}" do %>

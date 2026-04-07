@@ -1,6 +1,6 @@
 <% if turbo_frame_request? %>
   <%= turbo_frame_tag "modal" do %>
-    <%= render "shared/modal",
+    <%= render "shared/record_modals/shell",
                eyebrow: "Cases",
                title: @case_record.title,
                description: @case_record.customer&.display_name || "Internal case" do %>

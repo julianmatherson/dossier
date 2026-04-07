@@ -1,0 +1,13 @@
+<% item_classes = [ "record-modal__detail-item", local_assigns[:class_name] ].compact.join(" ") %>
+<% value_classes = [ local_assigns[:value_class] ].compact.join(" ") %>
+
+<div class="<%= item_classes %>">
+  <dt><%= label %></dt>
+  <dd<%= %( class="#{value_classes}") if value_classes.present? %>>
+    <% if local_assigns.key?(:value) %>
+      <%= value %>
+    <% else %>
+      <%= yield %>
+    <% end %>
+  </dd>
+</div>

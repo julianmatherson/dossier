@@ -2,81 +2,48 @@
 <% delete_form_data[:turbo_frame] = "_top" if turbo_frame_request? %>
 <% edit_link_data = turbo_frame_request? ? modal_link_data : {} %>
 
-<div class="page-actions record-actions">
-  <% if turbo_frame_request? %>
-    <%= link_to "Open page", workspace_recovery_sequence_path(workspace_slug: current_workspace.slug, id: @recovery_sequence), class: "button button--ghost", data: { turbo_frame: "_top" } %>
-  <% end %>
-  <%= link_to edit_workspace_recovery_sequence_path(workspace_slug: current_workspace.slug, id: @recovery_sequence), class: "icon-action icon-action--edit", data: edit_link_data, aria: { label: "Edit sequence" }, title: "Edit sequence" do %>
-    <%= action_icon(:edit) %>
-    <span class="sr-only">Edit sequence</span>
-  <% end %>
-  <%= button_to workspace_recovery_sequence_path(workspace_slug: current_workspace.slug, id: @recovery_sequence), method: :delete, class: "icon-action icon-action--danger", form: { data: delete_form_data }, aria: { label: "Delete sequence" }, title: "Delete sequence" do %>
-    <%= action_icon(:trash) %>
-    <span class="sr-only">Delete sequence</span>
-  <% end %>
-</div>
+<% subject = @recovery_sequence.subject %>
+<% subject_label = subject&.try(:title) || subject&.try(:display_name) || subject&.class&.model_name&.human %>
 
-<section class="content-grid">
-  <article class="panel">
-    <div class="panel__header">
-      <div>
-        <p class="eyebrow">Recovery</p>
-        <h2>Sequence details</h2>
-      </div>
-      <%= status_badge(@recovery_sequence.status) %>
-    </div>
-
-    <div class="details-grid">
-      <div>
-        <strong>Type</strong>
-        <span><%= @recovery_sequence.sequence_type.humanize %></span>
-      </div>
-      <div>
-        <strong>Subject</strong>
-        <span>
-          <% subject = @recovery_sequence.subject %>
-          <% subject_label = subject&.try(:title) || subject&.try(:display_name) || subject&.class&.model_name&.human %>
-          <% if subject.present? && workspace_record_path(subject).present? %>
-            <%= link_to subject_label, workspace_record_path(subject), class: "inline-link", data: modal_link_data %>
-          <% else %>
-            <%= @recovery_sequence.subject_type.to_s.humanize.presence || "General sequence" %>
-          <% end %>
-        </span>
-      </div>
-      <div>
-        <strong>Started</strong>
-        <span><%= @recovery_sequence.started_at.present? ? l(@recovery_sequence.started_at, format: :long) : "Not started" %></span>
-      </div>
-      <div>
-        <strong>Stopped</strong>
-        <span><%= @recovery_sequence.stopped_at.present? ? l(@recovery_sequence.stopped_at, format: :long) : "Active" %></span>
-      </div>
-      <div>
-        <strong>Last step</strong>
-        <span><%= @recovery_sequence.last_step_at.present? ? l(@recovery_sequence.last_step_at, format: :long) : "No steps logged" %></span>
-      </div>
-      <div>
-        <strong>Updated</strong>
-        <span><%= l(@recovery_sequence.updated_at, format: :short) %></span>
-      </div>
-    </div>
-  </article>
-
-  <article class="panel">
-    <div class="panel__header">
-      <div>
-        <p class="eyebrow">Metadata</p>
-        <h2>Sequence payload</h2>
-      </div>
-    </div>
-
-    <% if @recovery_sequence.metadata_jsonb.present? %>
-      <pre class="record-pre"><%= JSON.pretty_generate(@recovery_sequence.metadata_jsonb) %></pre>
-    <% else %>
-      <div class="empty-state">
-        <h3>No metadata attached</h3>
-        <p>This sequence does not currently carry provider or step metadata.</p>
-      </div>
+<div class="record-modal">
+  <%= render "shared/record_modals/actions" do %>
+    <% if turbo_frame_request? %>
+      <%= link_to "Open page", workspace_recovery_sequence_path(workspace_slug: current_workspace.slug, id: @recovery_sequence), class: "button button--ghost", data: { turbo_frame: "_top" } %>
     <% end %>
-  </article>
-</section>
+    <%= link_to edit_workspace_recovery_sequence_path(workspace_slug: current_workspace.slug, id: @recovery_sequence), class: "icon-action icon-action--edit", data: edit_link_data, aria: { label: "Edit sequence" }, title: "Edit sequence" do %>
+      <%= action_icon(:edit) %>
+      <span class="sr-only">Edit sequence</span>
+    <% end %>
+    <%= button_to workspace_recovery_sequence_path(workspace_slug: current_workspace.slug, id: @recovery_sequence), method: :delete, class: "icon-action icon-action--danger", form: { data: delete_form_data }, aria: { label: "Delete sequence" }, title: "Delete sequence" do %>
+      <%= action_icon(:trash) %>
+      <span class="sr-only">Delete sequence</span>
+    <% end %>
+  <% end %>
+
+  <%= render "shared/record_modals/section",
+             eyebrow: "Recovery",
+             title: "Sequence details",
+             status: @recovery_sequence.status do %>
+    <%= render "shared/record_modals/detail_grid" do %>
+      <%= render "shared/record_modals/detail_item", label: "Type", value: @recovery_sequence.sequence_type.humanize %>
+      <%= render "shared/record_modals/detail_item", label: "Subject" do %>
+        <% if subject.present? && workspace_record_path(subject).present? %>
+          <%= link_to subject_label, workspace_record_path(subject), class: "inline-link", data: modal_link_data %>
+        <% else %>
+          <%= @recovery_sequence.subject_type.to_s.humanize.presence || "General sequence" %>
+        <% end %>
+      <% end %>
+      <%= render "shared/record_modals/detail_item", label: "Started", value: @recovery_sequence.started_at.present? ? l(@recovery_sequence.started_at, format: :long) : "Not started" %>
+      <%= render "shared/record_modals/detail_item", label: "Status", value: @recovery_sequence.status.humanize %>
+      <%= render "shared/record_modals/detail_item", label: "Last step", value: @recovery_sequence.last_step_at.present? ? l(@recovery_sequence.last_step_at, format: :long) : "No steps logged" %>
+      <%= render "shared/record_modals/detail_item", label: "Updated", value: l(@recovery_sequence.updated_at, format: :short) %>
+      <%= render "shared/record_modals/detail_item", label: "Stopped", value: @recovery_sequence.stopped_at.present? ? l(@recovery_sequence.stopped_at, format: :long) : "Active" %>
+    <% end %>
+  <% end %>
+
+  <%= render "shared/record_modals/payload_panel",
+             label: "Sequence payload",
+             content: (@recovery_sequence.metadata_jsonb.present? ? JSON.pretty_generate(@recovery_sequence.metadata_jsonb) : nil),
+             empty_title: "No metadata attached",
+             empty_message: "This sequence does not currently carry provider or step metadata." %>
+</div>

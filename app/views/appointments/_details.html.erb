@@ -2,8 +2,8 @@
 <% delete_form_data[:turbo_frame] = "_top" if turbo_frame_request? %>
 <% edit_link_data = turbo_frame_request? ? modal_link_data : {} %>
 
-<div class="appointments-detail">
-  <div class="page-actions record-actions">
+<div class="record-modal">
+  <%= render "shared/record_modals/actions" do %>
     <% if turbo_frame_request? %>
       <%= link_to "Open page", workspace_appointment_path(workspace_slug: current_workspace.slug, id: @appointment), class: "button button--ghost", data: { turbo_frame: "_top" } %>
     <% end %>
@@ -15,45 +15,28 @@
       <%= action_icon(:trash) %>
       <span class="sr-only">Delete appointment</span>
     <% end %>
-  </div>
+  <% end %>
 
-  <div class="appointments-detail__summary">
-    <div>
-      <p class="eyebrow">Schedule</p>
-      <p class="appointments-detail__range"><%= appointment_date_range(@appointment) %></p>
-    </div>
-
-    <div class="appointments-detail__status">
-      <%= status_badge(@appointment.status) %>
-    </div>
-  </div>
-
-  <dl class="appointments-detail__facts">
-    <div>
-      <dt>Location</dt>
-      <dd><%= @appointment.location.presence || "Not set" %></dd>
-    </div>
-
-    <div>
-      <dt>Assigned to</dt>
-      <dd><%= @appointment.assigned_user&.full_name || "Unassigned" %></dd>
-    </div>
-
-    <div>
-      <dt>Customer</dt>
-      <dd><%= link_to @appointment.customer.display_name, workspace_customer_path(workspace_slug: current_workspace.slug, id: @appointment.customer), class: "inline-link", data: modal_link_data %></dd>
-    </div>
-
-    <div>
-      <dt>Job</dt>
-      <dd><%= link_to @appointment.job.title, workspace_job_path(workspace_slug: current_workspace.slug, id: @appointment.job), class: "inline-link", data: modal_link_data %></dd>
-    </div>
-  </dl>
+  <%= render "shared/record_modals/section",
+             eyebrow: "Schedule",
+             title: appointment_date_range(@appointment),
+             status: @appointment.status,
+             emphasize_title: true do %>
+    <%= render "shared/record_modals/detail_grid" do %>
+      <%= render "shared/record_modals/detail_item", label: "Location", value: @appointment.location.presence || "Not set" %>
+      <%= render "shared/record_modals/detail_item", label: "Assigned to", value: @appointment.assigned_user&.full_name || "Unassigned" %>
+      <%= render "shared/record_modals/detail_item", label: "Customer" do %>
+        <%= link_to @appointment.customer.display_name, workspace_customer_path(workspace_slug: current_workspace.slug, id: @appointment.customer), class: "inline-link", data: modal_link_data %>
+      <% end %>
+      <%= render "shared/record_modals/detail_item", label: "Job" do %>
+        <%= link_to @appointment.job.title, workspace_job_path(workspace_slug: current_workspace.slug, id: @appointment.job), class: "inline-link", data: modal_link_data %>
+      <% end %>
+    <% end %>
+  <% end %>
 
   <% if @appointment.notes.present? %>
-    <div class="appointments-detail__notes">
-      <strong>Notes</strong>
+    <%= render "shared/record_modals/notes_panel", label: "Notes" do %>
       <%= simple_format(@appointment.notes) %>
-    </div>
+    <% end %>
   <% end %>
 </div>

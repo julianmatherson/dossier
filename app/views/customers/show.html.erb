@@ -1,6 +1,6 @@
 <% if turbo_frame_request? %>
   <%= turbo_frame_tag "modal" do %>
-    <%= render "shared/modal",
+    <%= render "shared/record_modals/shell",
                eyebrow: "Customers",
                title: @customer.display_name,
                description: [ @customer.email, @customer.phone ].compact.join(" · ").presence || "Workspace customer record" do %>

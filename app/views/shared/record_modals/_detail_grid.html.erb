@@ -1,0 +1,5 @@
+<% grid_classes = [ "record-modal__detail-grid", local_assigns[:class_name] ].compact.join(" ") %>
+
+<dl class="<%= grid_classes %>">
+  <%= yield %>
+</dl>

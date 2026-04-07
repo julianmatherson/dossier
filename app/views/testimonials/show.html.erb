@@ -1,6 +1,6 @@
 <% if turbo_frame_request? %>
   <%= turbo_frame_tag "modal" do %>
-    <%= render "shared/modal",
+    <%= render "shared/record_modals/shell",
                eyebrow: "Grow",
                title: @testimonial.customer.display_name,
                description: @testimonial.media_type.humanize do %>

@@ -2360,53 +2360,93 @@ input[type="submit"]:focus-visible {
   background: rgba(255, 255, 255, 0.62);
 }
 
-.appointments-detail {
-  display: grid;
-  gap: 1.3rem;
-}
-
 .record-actions {
   margin-bottom: 0.35rem;
 }
 
-.appointments-detail__summary {
+.record-modal {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.record-modal__actions {
+  margin-bottom: 0.1rem;
+}
+
+.record-modal__section {
+  display: grid;
+  gap: 1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid $line;
+}
+
+.record-modal__section:first-of-type {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.record-modal__section-header {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
   align-items: flex-start;
-  padding-bottom: 1.1rem;
-  border-bottom: 1px solid $line;
 }
 
-.appointments-detail__status {
-  display: flex;
-  align-items: flex-start;
+.record-modal__section-copy {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
 }
 
-.appointments-detail__range {
-  max-width: 42rem;
+.record-modal__section-title {
+  margin: 0;
   color: $ink;
-  font-size: clamp(1.08rem, 1.6vw, 1.28rem);
+  font-size: 1.06rem;
   font-weight: 600;
+  line-height: 1.4;
+}
+
+.record-modal__section-title--strong {
+  max-width: 42rem;
+  font-size: clamp(1.08rem, 1.6vw, 1.28rem);
   letter-spacing: -0.02em;
   line-height: 1.45;
 }
 
-.appointments-detail__facts {
+.record-modal__section-subtitle {
+  margin: 0;
+  color: $ink-soft;
+}
+
+.record-modal__section-aside,
+.record-modal__status {
+  display: flex;
+  align-items: flex-start;
+}
+
+.record-modal__section-aside {
+  gap: 0.75rem;
+  color: $ink-soft;
+  font-size: 0.88rem;
+  text-align: right;
+}
+
+.record-modal__detail-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem 2rem;
   margin: 0;
 }
 
-.appointments-detail__facts div {
+.record-modal__detail-item {
   display: grid;
   gap: 0.28rem;
+  min-width: 0;
   padding-bottom: 0.9rem;
   border-bottom: 1px solid rgba(35, 42, 53, 0.1);
 }
 
-.appointments-detail__facts dt {
+.record-modal__detail-item dt {
   color: $ink-soft;
   font-size: 0.76rem;
   font-weight: 700;
@@ -2414,21 +2454,35 @@ input[type="submit"]:focus-visible {
   text-transform: uppercase;
 }
 
-.appointments-detail__facts dd {
+.record-modal__detail-item dd {
   margin: 0;
+  min-width: 0;
   color: $ink;
   font-size: 0.98rem;
   line-height: 1.65;
 }
 
-.appointments-detail__notes {
+.record-modal__detail-item dd p {
+  margin: 0;
+}
+
+.record-modal__value-stack {
+  display: grid;
+  gap: 0.18rem;
+}
+
+.record-modal__value-stack > div {
+  color: $ink-soft;
+}
+
+.record-modal__panel {
   padding: 1rem 1.05rem;
   border-radius: 20px;
   border: 1px solid $line;
   background: rgba(255, 255, 255, 0.74);
 }
 
-.appointments-detail__notes strong {
+.record-modal__panel-label {
   display: block;
   margin-bottom: 0.45rem;
   font-size: 0.78rem;
@@ -2437,8 +2491,52 @@ input[type="submit"]:focus-visible {
   color: $ink-soft;
 }
 
-.appointments-detail__notes p {
+.record-modal__panel-body > :first-child {
+  margin-top: 0;
+}
+
+.record-modal__panel-body > :last-child {
+  margin-bottom: 0;
+}
+
+.record-modal__panel-body p + p {
+  margin-top: 0.75rem;
+}
+
+.record-modal__panel-stack {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 0.9rem;
+}
+
+.record-modal__panel-item {
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(35, 42, 53, 0.1);
+}
+
+.record-modal__panel-item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.record-modal__panel-item strong {
+  display: block;
+  color: $ink;
+}
+
+.record-modal__panel-meta {
+  color: $ink-soft;
+  font-size: 0.92rem;
+}
+
+.record-modal__payload {
   margin: 0;
+  max-height: 22rem;
+  overflow: auto;
+  color: $ink;
+  font-family: "SFMono-Regular", "Menlo", monospace;
+  font-size: 0.84rem;
+  line-height: 1.6;
 }
 
 .record-prose {
@@ -2841,7 +2939,7 @@ turbo-frame#modal:empty {
   .page-actions,
   .panel__header,
   .list-row,
-  .appointments-detail__summary {
+  .record-modal__section-header {
     flex-direction: column;
     align-items: flex-start;
   }
@@ -2849,8 +2947,13 @@ turbo-frame#modal:empty {
   .stats-grid,
   .details-grid,
   .form-grid,
-  .appointments-detail__facts {
+  .record-modal__detail-grid {
     grid-template-columns: 1fr;
+  }
+
+  .record-modal__section-aside {
+    width: 100%;
+    text-align: left;
   }
 
   .list-row__meta {
@@ -3220,7 +3323,6 @@ turbo-frame#modal:empty {
     padding: 1.35rem;
   }
 
-  .appointments-detail__summary,
   .page-tutorial__nav,
   .page-tutorial__actions {
     flex-direction: column;

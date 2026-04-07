@@ -1,6 +1,6 @@
 <% if turbo_frame_request? %>
   <%= turbo_frame_tag "modal" do %>
-    <%= render "shared/modal",
+    <%= render "shared/record_modals/shell",
                eyebrow: "Appointments",
                title: @appointment.customer.display_name,
                description: @appointment.job.title do %>

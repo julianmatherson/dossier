@@ -1,6 +1,6 @@
 <% if turbo_frame_request? %>
   <%= turbo_frame_tag "modal" do %>
-    <%= render "shared/modal",
+    <%= render "shared/record_modals/shell",
                eyebrow: "Recover",
                title: @recovery_sequence.sequence_type.humanize,
                description: @recovery_sequence.subject_type.to_s.humanize.presence || "General sequence" do %>

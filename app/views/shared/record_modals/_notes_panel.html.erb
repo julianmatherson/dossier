@@ -1,0 +1,11 @@
+<% panel_classes = [ "record-modal__panel", "record-modal__panel--notes", local_assigns[:class_name] ].compact.join(" ") %>
+
+<section class="<%= panel_classes %>">
+  <% if local_assigns[:label].present? %>
+    <strong class="record-modal__panel-label"><%= label %></strong>
+  <% end %>
+
+  <div class="record-modal__panel-body">
+    <%= yield %>
+  </div>
+</section>

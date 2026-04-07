@@ -2,83 +2,51 @@
 <% delete_form_data[:turbo_frame] = "_top" if turbo_frame_request? %>
 <% edit_link_data = turbo_frame_request? ? modal_link_data : {} %>
 <% request_link_data = turbo_frame_request? ? modal_link_data : {} %>
+<% policy_state = @policy_template.active? ? "active" : "draft" %>
 
-<div class="page-actions record-actions">
-  <% if turbo_frame_request? %>
-    <%= link_to "Open page", workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), class: "button button--ghost", data: { turbo_frame: "_top" } %>
+<div class="record-modal">
+  <%= render "shared/record_modals/actions" do %>
+    <%= link_to "Generate signing link", request_signature_workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), class: "button", data: request_link_data %>
+    <% if turbo_frame_request? %>
+      <%= link_to "Open page", workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), class: "button button--ghost", data: { turbo_frame: "_top" } %>
+    <% end %>
+    <%= link_to edit_workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), class: "icon-action icon-action--edit", data: edit_link_data, aria: { label: "Edit policy" }, title: "Edit policy" do %>
+      <%= action_icon(:edit) %>
+      <span class="sr-only">Edit policy</span>
+    <% end %>
+    <%= button_to workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), method: :delete, class: "icon-action icon-action--danger", form: { data: delete_form_data }, aria: { label: "Delete policy" }, title: "Delete policy" do %>
+      <%= action_icon(:trash) %>
+      <span class="sr-only">Delete policy</span>
+    <% end %>
   <% end %>
-  <%= link_to "Generate signing link", request_signature_workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), class: "button", data: request_link_data %>
-  <%= link_to edit_workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), class: "icon-action icon-action--edit", data: edit_link_data, aria: { label: "Edit policy" }, title: "Edit policy" do %>
-    <%= action_icon(:edit) %>
-    <span class="sr-only">Edit policy</span>
+
+  <%= render "shared/record_modals/section",
+             eyebrow: "Policy",
+             title: "Template details",
+             status: policy_state do %>
+    <%= render "shared/record_modals/detail_grid" do %>
+      <%= render "shared/record_modals/detail_item", label: "Category", value: @policy_template.category.humanize %>
+      <%= render "shared/record_modals/detail_item", label: "Version", value: @policy_template.version %>
+      <%= render "shared/record_modals/detail_item", label: "Source format", value: @policy_template.content_mode.humanize %>
+      <%= render "shared/record_modals/detail_item", label: "State", value: policy_state.humanize %>
+      <%= render "shared/record_modals/detail_item", label: "Updated", value: l(@policy_template.updated_at, format: :short) %>
+      <%= render "shared/record_modals/detail_item", label: "Client document" do %>
+        <% if @policy_template.source_document.attached? %>
+          <%= link_to @policy_template.source_document.filename.to_s, rails_blob_path(@policy_template.source_document, disposition: "inline"), class: "inline-link" %>
+        <% else %>
+          No PDF attached
+        <% end %>
+      <% end %>
+    <% end %>
   <% end %>
-  <%= button_to workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), method: :delete, class: "icon-action icon-action--danger", form: { data: delete_form_data }, aria: { label: "Delete policy" }, title: "Delete policy" do %>
-    <%= action_icon(:trash) %>
-    <span class="sr-only">Delete policy</span>
+
+  <%= render "shared/record_modals/notes_panel", label: (@policy_template.form? ? "Form copy" : "Policy summary") do %>
+    <%= simple_format(@policy_template.body) %>
   <% end %>
-</div>
 
-<section class="content-grid">
-  <article class="panel">
-    <div class="panel__header">
-      <div>
-        <p class="eyebrow">Policy</p>
-        <h2>Template details</h2>
-      </div>
-      <%= status_badge(@policy_template.category) %>
-    </div>
-
-    <div class="details-grid">
-      <div>
-        <strong>Name</strong>
-        <span><%= @policy_template.name %></span>
-      </div>
-      <div>
-        <strong>Category</strong>
-        <span><%= @policy_template.category.humanize %></span>
-      </div>
-      <div>
-        <strong>Version</strong>
-        <span><%= @policy_template.version %></span>
-      </div>
-      <div>
-        <strong>Source format</strong>
-        <span><%= @policy_template.content_mode.humanize %></span>
-      </div>
-      <div>
-        <strong>State</strong>
-        <span><%= @policy_template.active? ? "Active" : "Draft" %></span>
-      </div>
-      <div>
-        <strong>Updated</strong>
-        <span><%= l(@policy_template.updated_at, format: :short) %></span>
-      </div>
-      <div>
-        <strong>Client document</strong>
-        <span>
-          <% if @policy_template.source_document.attached? %>
-            <%= link_to @policy_template.source_document.filename.to_s, rails_blob_path(@policy_template.source_document, disposition: "inline"), class: "inline-link" %>
-          <% else %>
-            No PDF attached
-          <% end %>
-        </span>
-      </div>
-    </div>
-
-    <div class="record-prose">
-      <strong><%= @policy_template.form? ? "Form copy" : "Policy summary" %></strong>
-      <%= simple_format(@policy_template.body) %>
-    </div>
-  </article>
-
-  <article class="panel">
-    <div class="panel__header">
-      <div>
-        <p class="eyebrow">Signing</p>
-        <h2>Recent requests</h2>
-      </div>
-    </div>
-
+  <%= render "shared/record_modals/section",
+             eyebrow: "Signing",
+             title: "Recent requests" do %>
     <% if @recent_policy_acknowledgments.any? %>
       <div class="stack-list">
         <% @recent_policy_acknowledgments.each do |acknowledgment| %>
@@ -114,5 +82,5 @@
         <p>Generate the first public link from this policy to start collecting customer signatures.</p>
       </div>
     <% end %>
-  </article>
-</section>
+  <% end %>
+</div>

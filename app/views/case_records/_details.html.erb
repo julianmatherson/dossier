@@ -2,84 +2,55 @@
 <% delete_form_data[:turbo_frame] = "_top" if turbo_frame_request? %>
 <% edit_link_data = turbo_frame_request? ? modal_link_data : {} %>
 
-<div class="page-actions record-actions">
-  <% if turbo_frame_request? %>
-    <%= link_to "Open page", workspace_case_record_path(workspace_slug: current_workspace.slug, id: @case_record), class: "button button--ghost", data: { turbo_frame: "_top" } %>
+<div class="record-modal">
+  <%= render "shared/record_modals/actions" do %>
+    <% if turbo_frame_request? %>
+      <%= link_to "Open page", workspace_case_record_path(workspace_slug: current_workspace.slug, id: @case_record), class: "button button--ghost", data: { turbo_frame: "_top" } %>
+    <% end %>
+    <%= link_to edit_workspace_case_record_path(workspace_slug: current_workspace.slug, id: @case_record), class: "icon-action icon-action--edit", data: edit_link_data, aria: { label: "Edit case" }, title: "Edit case" do %>
+      <%= action_icon(:edit) %>
+      <span class="sr-only">Edit case</span>
+    <% end %>
+    <%= button_to workspace_case_record_path(workspace_slug: current_workspace.slug, id: @case_record), method: :delete, class: "icon-action icon-action--danger", form: { data: delete_form_data }, aria: { label: "Delete case" }, title: "Delete case" do %>
+      <%= action_icon(:trash) %>
+      <span class="sr-only">Delete case</span>
+    <% end %>
   <% end %>
-  <%= link_to edit_workspace_case_record_path(workspace_slug: current_workspace.slug, id: @case_record), class: "icon-action icon-action--edit", data: edit_link_data, aria: { label: "Edit case" }, title: "Edit case" do %>
-    <%= action_icon(:edit) %>
-    <span class="sr-only">Edit case</span>
+
+  <%= render "shared/record_modals/section",
+             eyebrow: "Case",
+             title: "Operational summary",
+             status: @case_record.status do %>
+    <%= render "shared/record_modals/detail_grid" do %>
+      <%= render "shared/record_modals/detail_item", label: "Priority", value: @case_record.priority.humanize %>
+      <%= render "shared/record_modals/detail_item", label: "Customer" do %>
+        <% if @case_record.customer.present? %>
+          <%= link_to @case_record.customer.display_name, workspace_customer_path(workspace_slug: current_workspace.slug, id: @case_record.customer), class: "inline-link", data: modal_link_data %>
+        <% else %>
+          Internal case
+        <% end %>
+      <% end %>
+      <%= render "shared/record_modals/detail_item", label: "Job" do %>
+        <% if @case_record.job.present? %>
+          <%= link_to @case_record.job.title, workspace_job_path(workspace_slug: current_workspace.slug, id: @case_record.job), class: "inline-link", data: modal_link_data %>
+        <% else %>
+          Not linked
+        <% end %>
+      <% end %>
+      <%= render "shared/record_modals/detail_item", label: "Opened by", value: @case_record.opened_by&.full_name || "Unknown" %>
+      <%= render "shared/record_modals/detail_item", label: "Opened at", value: @case_record.opened_at.present? ? l(@case_record.opened_at, format: :long) : "Not set" %>
+      <%= render "shared/record_modals/detail_item", label: "Closed at", value: @case_record.closed_at.present? ? l(@case_record.closed_at, format: :long) : "Open" %>
+    <% end %>
   <% end %>
-  <%= button_to workspace_case_record_path(workspace_slug: current_workspace.slug, id: @case_record), method: :delete, class: "icon-action icon-action--danger", form: { data: delete_form_data }, aria: { label: "Delete case" }, title: "Delete case" do %>
-    <%= action_icon(:trash) %>
-    <span class="sr-only">Delete case</span>
+
+  <%= render "shared/record_modals/notes_panel", label: "Summary" do %>
+    <%= simple_format(@case_record.summary.presence || "No summary added yet.") %>
   <% end %>
-</div>
 
-<section class="content-grid">
-  <article class="panel">
-    <div class="panel__header">
-      <div>
-        <p class="eyebrow">Case</p>
-        <h2>Operational summary</h2>
-      </div>
-      <%= status_badge(@case_record.status) %>
-    </div>
-
-    <div class="details-grid">
-      <div>
-        <strong>Priority</strong>
-        <span><%= @case_record.priority.humanize %></span>
-      </div>
-      <div>
-        <strong>Customer</strong>
-        <span>
-          <% if @case_record.customer.present? %>
-            <%= link_to @case_record.customer.display_name, workspace_customer_path(workspace_slug: current_workspace.slug, id: @case_record.customer), class: "inline-link", data: modal_link_data %>
-          <% else %>
-            Internal case
-          <% end %>
-        </span>
-      </div>
-      <div>
-        <strong>Job</strong>
-        <span>
-          <% if @case_record.job.present? %>
-            <%= link_to @case_record.job.title, workspace_job_path(workspace_slug: current_workspace.slug, id: @case_record.job), class: "inline-link", data: modal_link_data %>
-          <% else %>
-            Not linked
-          <% end %>
-        </span>
-      </div>
-      <div>
-        <strong>Opened by</strong>
-        <span><%= @case_record.opened_by&.full_name || "Unknown" %></span>
-      </div>
-      <div>
-        <strong>Opened at</strong>
-        <span><%= @case_record.opened_at.present? ? l(@case_record.opened_at, format: :long) : "Not set" %></span>
-      </div>
-      <div>
-        <strong>Closed at</strong>
-        <span><%= @case_record.closed_at.present? ? l(@case_record.closed_at, format: :long) : "Open" %></span>
-      </div>
-    </div>
-
-    <div class="record-prose">
-      <strong>Summary</strong>
-      <%= simple_format(@case_record.summary.presence || "No summary added yet.") %>
-    </div>
-  </article>
-
-  <article class="panel">
-    <div class="panel__header">
-      <div>
-        <p class="eyebrow">Tasks</p>
-        <h2>Follow-through</h2>
-      </div>
-      <span><%= pluralize(@case_record.case_tasks.count, "task") %></span>
-    </div>
-
+  <%= render "shared/record_modals/section",
+             eyebrow: "Tasks",
+             title: "Follow-through",
+             aside: pluralize(@case_record.case_tasks.count, "task") do %>
     <% if @case_record.case_tasks.any? %>
       <ul class="record-list">
         <% @case_record.case_tasks.each do |task| %>
@@ -95,5 +66,5 @@
         <p>Attach follow-up tasks when the case needs ownership and next steps.</p>
       </div>
     <% end %>
-  </article>
-</section>
+  <% end %>
+</div>
