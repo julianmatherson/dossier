@@ -1,6 +1,11 @@
 class CaseRecord < ApplicationRecord
   self.table_name = "cases"
 
+  attribute :case_type, :string, default: "general"
+  attribute :outcome, :string, default: "pending"
+  attribute :due_at, :datetime
+  attribute :evidence_requirements_jsonb, default: -> { [] }
+
   enum :status, { open: "open", in_review: "in_review", resolved: "resolved", closed: "closed" }, default: :open, validate: true
   enum :priority, { low: "low", normal: "normal", high: "high", urgent: "urgent" }, default: :normal, validate: true
   enum :case_type, {
