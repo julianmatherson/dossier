@@ -24,11 +24,11 @@ Dossier is a Rails-first SaaS scaffold for service businesses that need a defens
 
 ## Demo Login
 
-- Owner: `owner@dossier.local`
-- Admin: `admin@example.com`
-- Default password: `Password123!`
+- Global owner: `owner@dossier-demo.com`
+- Busy workspace owner: `admin@northstar-detail.com`
+- Default password: `password123!`
 
-Additional seeded operators and owners default to `DOSSIER_DEMO_PASSWORD`, which is `Password123!` in `.env.example`.
+Use `SEED_PROFILE=minimal` for a smaller dev dataset or `SEED_PROFILE=full` for the full demo world. Set `SEED_RESET=true` to clear the seeded demo domains before reseeding.
 
 ## Core Surfaces
 
