@@ -7,6 +7,7 @@
 
   <div class="page-actions">
     <%= link_to "New policy", new_workspace_settings_policy_path(workspace_slug: current_workspace.slug), class: "button", data: modal_link_data %>
+    <%= link_to "Link inventory", workspace_settings_action_links_path(workspace_slug: current_workspace.slug), class: "button button--ghost" %>
   </div>
 </section>
 

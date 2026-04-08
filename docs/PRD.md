@@ -25,6 +25,7 @@ Dossier is a multi-module operations platform for service-based small businesses
 ### Must Have
 
 - Multi-tenant accounts, users, memberships, and roles
+- Privileged admin controls with MFA, session visibility, and auditability for high-risk access
 - Customer, job, appointment, invoice, invoice profile, payment, and event ledger records
 - Policy templates, acknowledgments, and action links
 - Confirmation, no-show, evidence export, and recovery scaffolds

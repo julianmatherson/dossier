@@ -19,7 +19,7 @@
 - `Role`
 - `Membership`
 
-Workspace roles are enforced from `Role.permissions_jsonb`. The seeded `owner` role retains full access via `all: true`, while the seeded `operator` role is limited to customers, jobs, and appointments.
+`User.system_role` is reserved for internal platform authority only. Workspace roles are enforced from `Role.permissions_jsonb`. The seeded `owner` role retains full access via `all: true`, while the seeded `operator` role is limited to customers, jobs, and appointments.
 
 ### Work Records
 
@@ -68,5 +68,7 @@ Workspace roles are enforced from `Role.permissions_jsonb`. The seeded `owner` r
 
 - Public action links and testimonial submissions are routed outside the authenticated workspace shell
 - Evidence packets are printable HTML views first, with a future PDF adapter
-- Self-serve signup provisions a trialing account, workspace, and owner membership in one flow
-- The Sidekiq web UI is mounted only for signed-in admin or owner users
+- Self-serve signup provisions a trialing account, workspace, and owner membership in one flow while leaving `system_role` at `member`
+- Platform admins and workspace owners use MFA-gated privileged sessions with session visibility and forced logout controls
+- Public action links store encrypted delivery tokens with hashed lookup digests, lifecycle state, and access logging
+- The Sidekiq web UI is mounted only for signed-in platform admins

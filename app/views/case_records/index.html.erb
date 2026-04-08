@@ -3,6 +3,9 @@
     <p class="eyebrow">Cases</p>
     <h1>Operational edge cases</h1>
   </div>
+  <div class="page-actions">
+    <%= link_to "Open case", new_workspace_case_record_path(workspace_slug: current_workspace.slug), class: "button", data: modal_link_data %>
+  </div>
 </section>
 
 <section class="panel">
@@ -11,7 +14,7 @@
       <%= link_to workspace_case_record_path(workspace_slug: current_workspace.slug, id: case_record), class: "list-row list-row--link", data: modal_link_data do %>
         <div>
           <strong><%= case_record.title %></strong>
-          <p><%= case_record.customer&.display_name || "Internal case" %></p>
+          <p><%= [ case_record.case_type.humanize, case_record.customer&.display_name || "Internal case" ].join(" · ") %></p>
         </div>
         <div class="list-row__meta">
           <%= status_badge(case_record.status) %>

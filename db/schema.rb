@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_01_183000) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_07_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -24,22 +24,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_01_183000) do
     t.index ["slug"], name: "index_accounts_on_slug", unique: true
   end
 
+  create_table "action_link_access_logs", force: :cascade do |t|
+    t.datetime "accessed_at", null: false
+    t.bigint "action_link_id", null: false
+    t.datetime "created_at", null: false
+    t.string "ip_address"
+    t.string "outcome", null: false
+    t.string "request_kind", null: false
+    t.datetime "updated_at", null: false
+    t.text "user_agent"
+    t.index ["action_link_id", "ip_address", "accessed_at"], name: "index_action_link_access_logs_on_link_ip_and_accessed_at"
+    t.index ["action_link_id"], name: "index_action_link_access_logs_on_action_link_id"
+  end
+
   create_table "action_links", force: :cascade do |t|
+    t.integer "access_count", default: 0, null: false
     t.string "action_type", null: false
     t.datetime "completed_at"
     t.datetime "created_at", null: false
+    t.string "delivery_token", null: false
     t.datetime "expires_at"
     t.datetime "last_accessed_at"
+    t.datetime "last_sent_at"
+    t.string "lookup_token_digest", null: false
+    t.datetime "revoked_at"
+    t.bigint "revoked_by_id"
     t.string "sent_to"
     t.boolean "single_use", default: true, null: false
     t.string "status", default: "pending", null: false
     t.bigint "subject_id"
     t.string "subject_type"
-    t.string "token", null: false
     t.datetime "updated_at", null: false
+    t.datetime "viewed_at"
+    t.string "viewed_by_ip"
+    t.text "viewed_user_agent"
     t.bigint "workspace_id", null: false
+    t.index ["lookup_token_digest"], name: "index_action_links_on_lookup_token_digest", unique: true
+    t.index ["revoked_by_id"], name: "index_action_links_on_revoked_by_id"
+    t.index ["status"], name: "index_action_links_on_status"
     t.index ["subject_type", "subject_id"], name: "index_action_links_on_subject"
-    t.index ["token"], name: "index_action_links_on_token", unique: true
     t.index ["workspace_id"], name: "index_action_links_on_workspace_id"
   end
 
@@ -125,19 +148,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_01_183000) do
   end
 
   create_table "cases", force: :cascade do |t|
+    t.bigint "appointment_id"
+    t.bigint "assignee_id"
+    t.string "case_type", default: "general", null: false
     t.datetime "closed_at"
     t.datetime "created_at", null: false
     t.bigint "customer_id"
+    t.datetime "due_at"
+    t.jsonb "evidence_requirements_jsonb", default: [], null: false
+    t.bigint "invoice_id"
     t.bigint "job_id"
     t.datetime "opened_at"
     t.bigint "opened_by_id"
+    t.string "outcome", default: "pending", null: false
     t.string "priority", default: "normal", null: false
     t.string "status", default: "open", null: false
     t.text "summary"
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.bigint "workspace_id", null: false
+    t.index ["appointment_id"], name: "index_cases_on_appointment_id"
+    t.index ["assignee_id"], name: "index_cases_on_assignee_id"
     t.index ["customer_id"], name: "index_cases_on_customer_id"
+    t.index ["invoice_id"], name: "index_cases_on_invoice_id"
     t.index ["job_id"], name: "index_cases_on_job_id"
     t.index ["opened_by_id"], name: "index_cases_on_opened_by_id"
     t.index ["workspace_id"], name: "index_cases_on_workspace_id"
@@ -440,16 +473,42 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_01_183000) do
     t.index ["workspace_id"], name: "index_testimonials_on_workspace_id"
   end
 
+  create_table "user_sessions", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "ip_address"
+    t.datetime "last_seen_at", null: false
+    t.datetime "mfa_verified_at"
+    t.datetime "revoked_at"
+    t.bigint "revoked_by_id"
+    t.string "session_token_digest", null: false
+    t.datetime "signed_in_at", null: false
+    t.datetime "signed_out_at"
+    t.datetime "updated_at", null: false
+    t.text "user_agent"
+    t.bigint "user_id", null: false
+    t.index ["revoked_by_id"], name: "index_user_sessions_on_revoked_by_id"
+    t.index ["session_token_digest"], name: "index_user_sessions_on_session_token_digest", unique: true
+    t.index ["user_id", "last_seen_at"], name: "index_user_sessions_on_user_id_and_last_seen_at"
+    t.index ["user_id"], name: "index_user_sessions_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
     t.string "first_name"
     t.string "last_name"
+    t.string "mfa_code_digest"
+    t.datetime "mfa_code_expires_at"
+    t.datetime "mfa_code_sent_at"
+    t.string "mfa_delivery_method", default: "email", null: false
+    t.datetime "mfa_enabled_at"
+    t.integer "privileged_failed_attempts", default: 0, null: false
+    t.datetime "privileged_locked_until_at"
     t.datetime "remember_created_at"
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token"
-    t.integer "system_role"
+    t.integer "system_role", default: 0, null: false
     t.string "time_zone"
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
@@ -489,6 +548,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_01_183000) do
     t.index ["account_id"], name: "index_workspaces_on_account_id"
   end
 
+  add_foreign_key "action_link_access_logs", "action_links"
+  add_foreign_key "action_links", "users", column: "revoked_by_id"
   add_foreign_key "action_links", "workspaces"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
@@ -499,8 +560,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_01_183000) do
   add_foreign_key "attachments", "workspaces"
   add_foreign_key "audit_entries", "users"
   add_foreign_key "audit_entries", "workspaces"
+  add_foreign_key "cases", "appointments"
   add_foreign_key "cases", "customers"
+  add_foreign_key "cases", "invoices"
   add_foreign_key "cases", "jobs"
+  add_foreign_key "cases", "users", column: "assignee_id"
   add_foreign_key "cases", "users", column: "opened_by_id"
   add_foreign_key "cases", "workspaces"
   add_foreign_key "customers", "users", column: "created_by_id"
@@ -545,6 +609,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_01_183000) do
   add_foreign_key "testimonials", "customers"
   add_foreign_key "testimonials", "testimonial_requests"
   add_foreign_key "testimonials", "workspaces"
+  add_foreign_key "user_sessions", "users"
+  add_foreign_key "user_sessions", "users", column: "revoked_by_id"
   add_foreign_key "webhook_deliveries", "integrations"
   add_foreign_key "webhook_deliveries", "workspaces"
   add_foreign_key "workspaces", "accounts"

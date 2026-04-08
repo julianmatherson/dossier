@@ -18,10 +18,12 @@ class AuthenticatedController < ApplicationController
   }.freeze
 
   before_action :authenticate_user!
+  before_action :set_current_authenticated_session!
   before_action :set_current_membership!
+  before_action :enforce_session_timeout!
   before_action :set_current_workspace!
 
-  helper_method :workspace_permission?
+  helper_method :workspace_permission?, :privileged_access?
 
   def self.require_workspace_permission(permission, **options)
     before_action(**options) { require_workspace_permission!(permission) }
@@ -95,5 +97,67 @@ class AuthenticatedController < ApplicationController
     EVENT_TYPES_BY_PERMISSION.each_with_object([]) do |(permission, event_types), visible_event_types|
       visible_event_types.concat(event_types) if workspace_permission?(permission)
     end.uniq
+  end
+
+  def enforce_session_timeout!
+    last_seen_at = current_user_session&.last_seen_at
+    timeout_window = privileged_session? ? 30.minutes : 8.hours
+
+    if last_seen_at.present? && last_seen_at < timeout_window.ago
+      current_user_session&.sign_out!
+      SecurityAuditor.log_for_user_workspaces(
+        user: current_user,
+        auditable: current_user_session || current_user,
+        action: "logout",
+        changes: { signed_out_at: current_user_session&.signed_out_at, reason: "timeout" },
+        actor: current_user
+      )
+      sign_out(:user)
+      reset_session
+      redirect_to new_user_session_path, alert: "Your session expired. Sign in again to keep Dossier secure."
+      return
+    end
+
+    current_user_session&.touch_activity!
+    current_membership&.update_column(:last_active_at, Time.current)
+  end
+
+  def privileged_session?
+    privileged_access?
+  end
+
+  def privileged_access?
+    current_user.platform_admin? || current_membership.role&.key == "owner"
+  end
+
+  def require_privileged_access!
+    return if privileged_access?
+
+    redirect_to dashboard_path, alert: "That area is limited to privileged platform and workspace owners."
+  end
+
+  def set_current_authenticated_session!
+    if session[:user_session_token].blank?
+      raw_token, user_session = UserSession.issue_for(
+        user: current_user,
+        ip_address: request.remote_ip,
+        user_agent: request.user_agent,
+        mfa_verified_at: current_user.requires_mfa? ? Time.current : nil
+      )
+      session[:user_session_token] = raw_token
+      Current.user_session = user_session
+      return
+    end
+
+    user_session = UserSession.lookup(current_user, session[:user_session_token])
+
+    if user_session.blank? || !user_session.active?
+      sign_out(:user)
+      reset_session
+      redirect_to new_user_session_path, alert: "Your session is no longer active. Sign in again to continue."
+      return
+    end
+
+    Current.user_session = user_session
   end
 end

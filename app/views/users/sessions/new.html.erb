@@ -33,7 +33,7 @@
         <%= image_tag "dossier-mark.png", alt: "", class: "auth-card__mark" %>
         <p class="eyebrow">Log in</p>
         <h2>Back to work.</h2>
-        <p class="auth-card__intro">Use the owner or operator account tied to your workspace.</p>
+        <p class="auth-card__intro">Use the workspace membership tied to your business record. Platform admins and workspace owners finish with a security code before the session opens.</p>
 
         <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "auth-form" }) do |form| %>
           <label class="auth-field">

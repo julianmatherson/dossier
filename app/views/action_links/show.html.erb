@@ -22,7 +22,14 @@
       <% end %>
     </div>
 
-    <% if @policy_acknowledgment.present? %>
+    <% if @throttle_error.present? %>
+      <div class="empty-state">
+        <h3>Temporarily limited</h3>
+        <p><%= @throttle_error %></p>
+      </div>
+    <% end %>
+
+    <% if @policy_acknowledgment.present? && @throttle_error.blank? %>
       <div class="record-prose">
         <strong><%= policy_snapshot["content_mode"] == "uploaded_pdf" ? "Policy summary" : "Policy" %></strong>
         <%= simple_format(policy_snapshot["body"]) %>
@@ -50,10 +57,15 @@
           <p>This link has already been completed and written to the timeline.</p>
         <% end %>
       </div>
-    <% elsif @action_link.cancelled? %>
+    <% elsif @action_link.revoked? %>
       <div class="empty-state">
-        <h3>Link cancelled</h3>
+        <h3>Link revoked</h3>
         <p>This action link is no longer active. The operator will need to issue a fresh link.</p>
+      </div>
+    <% elsif @throttle_error.present? %>
+      <div class="empty-state">
+        <h3>Wait before retrying</h3>
+        <p>The operator can still rotate or resend this link from Dossier if a fresh attempt is needed.</p>
       </div>
     <% elsif @action_link.past_expiry? %>
       <div class="empty-state">

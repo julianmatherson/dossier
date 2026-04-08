@@ -86,7 +86,8 @@ module Settings
           action_type: "policy_acknowledgment",
           subject: @policy_acknowledgment,
           expires_at: expires_at,
-          sent_to: sent_to
+          sent_to: sent_to,
+          last_sent_at: Time.current
         )
 
         @policy_acknowledgment.update!(action_link: action_link)

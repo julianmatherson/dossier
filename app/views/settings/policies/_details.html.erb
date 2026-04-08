@@ -7,6 +7,7 @@
 <div class="record-modal">
   <%= render "shared/record_modals/actions" do %>
     <%= link_to "Generate signing link", request_signature_workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), class: "button", data: request_link_data %>
+    <%= link_to "Link inventory", workspace_settings_action_links_path(workspace_slug: current_workspace.slug), class: "button button--ghost" %>
     <% if turbo_frame_request? %>
       <%= link_to "Open page", workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template), class: "button button--ghost", data: { turbo_frame: "_top" } %>
     <% end %>
@@ -71,6 +72,15 @@
               <%= status_badge(acknowledgment.status) %>
               <% if acknowledgment.action_link.present? %>
                 <%= link_to "Open link", action_link_path(acknowledgment.action_link.token), class: "inline-link", data: { turbo_frame: "_top" } %>
+                <% if acknowledgment.action_link.available_for_delivery? %>
+                  <%= button_to "Resend", resend_workspace_settings_action_link_path(workspace_slug: current_workspace.slug, id: acknowledgment.action_link), method: :patch, params: { return_to: workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template) }, class: "button button--ghost" %>
+                <% end %>
+                <% unless acknowledgment.action_link.completed? %>
+                  <%= button_to "Rotate", rotate_workspace_settings_action_link_path(workspace_slug: current_workspace.slug, id: acknowledgment.action_link), method: :patch, params: { return_to: workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template) }, class: "button button--ghost" %>
+                <% end %>
+                <% if acknowledgment.action_link.pending? || acknowledgment.action_link.viewed? || acknowledgment.action_link.expired? %>
+                  <%= button_to "Revoke", revoke_workspace_settings_action_link_path(workspace_slug: current_workspace.slug, id: acknowledgment.action_link), method: :patch, params: { return_to: workspace_settings_policy_path(workspace_slug: current_workspace.slug, id: @policy_template) }, class: "button button--ghost" %>
+                <% end %>
               <% end %>
             </div>
           </article>

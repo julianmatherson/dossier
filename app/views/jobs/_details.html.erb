@@ -7,6 +7,9 @@
     <% if turbo_frame_request? %>
       <%= link_to "Open page", workspace_job_path(workspace_slug: current_workspace.slug, id: @job), class: "button button--ghost", data: { turbo_frame: "_top" } %>
     <% end %>
+    <% if workspace_permission?(:cases) %>
+      <%= link_to "Open case", new_workspace_case_record_path(workspace_slug: current_workspace.slug, customer_id: @job.customer_id, job_id: @job.id), class: "button button--ghost", data: modal_link_data %>
+    <% end %>
     <%= link_to edit_workspace_job_path(workspace_slug: current_workspace.slug, id: @job), class: "icon-action icon-action--edit", data: edit_link_data, aria: { label: "Edit job" }, title: "Edit job" do %>
       <%= action_icon(:edit) %>
       <span class="sr-only">Edit job</span>

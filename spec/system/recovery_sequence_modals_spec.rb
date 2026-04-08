@@ -46,7 +46,7 @@ RSpec.describe "Recovery sequence modals", type: :system do
     click_link "Deposit follow up"
 
     expect(page).to have_css(".app-modal", visible: true)
-    expect(page).to have_css(".app-modal__dialog", text: "Sequence payload")
+    expect(page).to have_css(".app-modal__dialog", text: /sequence payload/i)
 
     dialog_metrics = page.evaluate_script(<<~JS)
       (() => {

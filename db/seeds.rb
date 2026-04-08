@@ -36,7 +36,7 @@ def ensure_roles!(account)
   }
 end
 
-def ensure_user!(email:, first_name:, last_name:, system_role:, password:, time_zone: SEED_TIME_ZONE)
+def ensure_user!(email:, first_name:, last_name:, system_role:, password:, time_zone: SEED_TIME_ZONE, mfa_enabled_at: nil)
   upsert_record!(
     User,
     { email: email },
@@ -44,6 +44,8 @@ def ensure_user!(email:, first_name:, last_name:, system_role:, password:, time_
     last_name: last_name,
     time_zone: time_zone,
     system_role: system_role,
+    mfa_enabled_at: mfa_enabled_at,
+    mfa_delivery_method: "email",
     password: password,
     password_confirmation: password
   )
@@ -119,23 +121,25 @@ ActiveRecord::Base.transaction do
     email: "owner@dossier.local",
     first_name: "Northline",
     last_name: "Owner",
-    system_role: :owner,
-    password: DEFAULT_DEMO_PASSWORD
+    system_role: :member,
+    password: DEFAULT_DEMO_PASSWORD,
+    mfa_enabled_at: Time.current
   )
 
   admin = ensure_user!(
     email: "admin@example.com",
     first_name: "Ada",
     last_name: "Admin",
-    system_role: :admin,
-    password: ADMIN_PASSWORD
+    system_role: :platform_admin,
+    password: ADMIN_PASSWORD,
+    mfa_enabled_at: Time.current
   )
 
   ops_lead = ensure_user!(
     email: "ops.lead@example.com",
     first_name: "Morgan",
     last_name: "Lead",
-    system_role: :operator,
+    system_role: :member,
     password: DEFAULT_DEMO_PASSWORD
   )
 
@@ -143,7 +147,7 @@ ActiveRecord::Base.transaction do
     email: "scheduling@example.com",
     first_name: "Riley",
     last_name: "Schedule",
-    system_role: :operator,
+    system_role: :member,
     password: DEFAULT_DEMO_PASSWORD
   )
 
@@ -151,7 +155,7 @@ ActiveRecord::Base.transaction do
     email: "billing@example.com",
     first_name: "Quinn",
     last_name: "Billing",
-    system_role: :operator,
+    system_role: :member,
     password: DEFAULT_DEMO_PASSWORD
   )
 
@@ -159,7 +163,7 @@ ActiveRecord::Base.transaction do
     email: "trainee@example.com",
     first_name: "Taylor",
     last_name: "Trainee",
-    system_role: :operator,
+    system_role: :member,
     password: DEFAULT_DEMO_PASSWORD
   )
 
@@ -176,7 +180,7 @@ ActiveRecord::Base.transaction do
     user: admin,
     account: primary_account,
     workspace: primary_workspace,
-    role: primary_roles.fetch(:owner),
+    role: primary_roles.fetch(:operator),
     status: "active",
     last_active_at: Time.current
   )
@@ -1500,8 +1504,9 @@ ActiveRecord::Base.transaction do
     email: "casey@fieldcraft.example.com",
     first_name: "Casey",
     last_name: "Fieldcraft",
-    system_role: :owner,
-    password: DEFAULT_DEMO_PASSWORD
+    system_role: :member,
+    password: DEFAULT_DEMO_PASSWORD,
+    mfa_enabled_at: Time.current
   )
 
   ensure_membership!(
@@ -1517,7 +1522,7 @@ ActiveRecord::Base.transaction do
     user: admin,
     account: secondary_account,
     workspace: secondary_workspace,
-    role: secondary_roles.fetch(:owner),
+    role: secondary_roles.fetch(:operator),
     status: "active",
     last_active_at: 1.hour.ago
   )

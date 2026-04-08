@@ -4,6 +4,7 @@
 
 <div class="record-modal">
   <%= render "shared/record_modals/actions" do %>
+    <%= link_to "Add task", "#{workspace_case_record_path(workspace_slug: current_workspace.slug, id: @case_record)}#case-task-form", class: "button button--ghost", data: (turbo_frame_request? ? { turbo_frame: "_top" } : {}) %>
     <% if turbo_frame_request? %>
       <%= link_to "Open page", workspace_case_record_path(workspace_slug: current_workspace.slug, id: @case_record), class: "button button--ghost", data: { turbo_frame: "_top" } %>
     <% end %>
@@ -22,7 +23,9 @@
              title: "Operational summary",
              status: @case_record.status do %>
     <%= render "shared/record_modals/detail_grid" do %>
+      <%= render "shared/record_modals/detail_item", label: "Type", value: @case_record.case_type.humanize %>
       <%= render "shared/record_modals/detail_item", label: "Priority", value: @case_record.priority.humanize %>
+      <%= render "shared/record_modals/detail_item", label: "Outcome", value: @case_record.outcome.humanize %>
       <%= render "shared/record_modals/detail_item", label: "Customer" do %>
         <% if @case_record.customer.present? %>
           <%= link_to @case_record.customer.display_name, workspace_customer_path(workspace_slug: current_workspace.slug, id: @case_record.customer), class: "inline-link", data: modal_link_data %>
@@ -37,14 +40,66 @@
           Not linked
         <% end %>
       <% end %>
+      <%= render "shared/record_modals/detail_item", label: "Appointment" do %>
+        <% if @case_record.appointment.present? %>
+          <%= link_to l(@case_record.appointment.starts_at, format: :short), workspace_appointment_path(workspace_slug: current_workspace.slug, id: @case_record.appointment), class: "inline-link", data: modal_link_data %>
+        <% else %>
+          Not linked
+        <% end %>
+      <% end %>
+      <%= render "shared/record_modals/detail_item", label: "Invoice" do %>
+        <% if @case_record.invoice.present? %>
+          <%= link_to @case_record.invoice.number, workspace_invoice_path(workspace_slug: current_workspace.slug, id: @case_record.invoice), class: "inline-link", data: modal_link_data %>
+        <% else %>
+          Not linked
+        <% end %>
+      <% end %>
       <%= render "shared/record_modals/detail_item", label: "Opened by", value: @case_record.opened_by&.full_name || "Unknown" %>
+      <%= render "shared/record_modals/detail_item", label: "Case owner", value: @case_record.assignee&.full_name || "Unassigned" %>
       <%= render "shared/record_modals/detail_item", label: "Opened at", value: @case_record.opened_at.present? ? l(@case_record.opened_at, format: :long) : "Not set" %>
+      <%= render "shared/record_modals/detail_item", label: "Due at", value: @case_record.due_at.present? ? l(@case_record.due_at, format: :long) : "Not set" %>
       <%= render "shared/record_modals/detail_item", label: "Closed at", value: @case_record.closed_at.present? ? l(@case_record.closed_at, format: :long) : "Open" %>
     <% end %>
   <% end %>
 
   <%= render "shared/record_modals/notes_panel", label: "Summary" do %>
     <%= simple_format(@case_record.summary.presence || "No summary added yet.") %>
+  <% end %>
+
+  <%= render "shared/record_modals/section",
+             eyebrow: "Context",
+             title: "Payment and policy story" do %>
+    <%= render "shared/record_modals/detail_grid" do %>
+      <%= render "shared/record_modals/detail_item", label: "Invoice status", value: @related_invoice&.status&.humanize || "No invoice linked" %>
+      <%= render "shared/record_modals/detail_item", label: "Invoice balance", value: @related_invoice.present? ? money_cents(@related_invoice.balance_cents) : "No invoice linked" %>
+      <%= render "shared/record_modals/detail_item", label: "Payments logged", value: @case_payments.count %>
+      <%= render "shared/record_modals/detail_item", label: "Payment attempts", value: @case_payment_attempts.count %>
+      <%= render "shared/record_modals/detail_item", label: "Policies captured", value: @case_policy_acknowledgments.count %>
+      <%= render "shared/record_modals/detail_item", label: "Timeline events", value: @case_events.count %>
+    <% end %>
+  <% end %>
+
+  <%= render "shared/record_modals/section",
+             eyebrow: "Evidence",
+             title: "Required proof" do %>
+    <% if @case_record.evidence_requirements_jsonb.any? %>
+      <ul class="record-list">
+        <% @case_record.evidence_requirements_jsonb.each do |requirement| %>
+          <li><strong><%= requirement %></strong></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <div class="empty-state">
+        <h3>No checklist yet</h3>
+        <p>Add the proof items the team needs before the case can be closed cleanly.</p>
+      </div>
+    <% end %>
+  <% end %>
+
+  <%= render "shared/record_modals/section",
+             eyebrow: "Timeline",
+             title: "Linked record history" do %>
+    <%= render "shared/timeline", events: @case_events %>
   <% end %>
 
   <%= render "shared/record_modals/section",
@@ -56,7 +111,19 @@
         <% @case_record.case_tasks.each do |task| %>
           <li>
             <strong><%= task.title %></strong>
-            <span><%= [ task.status.humanize, task.assignee&.full_name ].compact.join(" · ") %></span>
+            <span><%= [ task.status.humanize, task.assignee&.full_name, (task.due_on.present? ? "Due #{l(task.due_on, format: :long)}" : nil) ].compact.join(" · ") %></span>
+            <% if task.description.present? %>
+              <p><%= task.description %></p>
+            <% end %>
+            <div class="form-actions">
+              <% unless task.completed? %>
+                <%= button_to "Start", workspace_case_record_case_task_path(workspace_slug: current_workspace.slug, case_record_id: @case_record, id: task), method: :patch, params: { case_task: { status: "in_progress" } }, class: "button button--ghost" %>
+                <%= button_to "Complete", workspace_case_record_case_task_path(workspace_slug: current_workspace.slug, case_record_id: @case_record, id: task), method: :patch, params: { case_task: { status: "completed" } }, class: "button button--ghost" %>
+              <% else %>
+                <%= button_to "Reopen", workspace_case_record_case_task_path(workspace_slug: current_workspace.slug, case_record_id: @case_record, id: task), method: :patch, params: { case_task: { status: "open" } }, class: "button button--ghost" %>
+              <% end %>
+              <%= button_to "Remove", workspace_case_record_case_task_path(workspace_slug: current_workspace.slug, case_record_id: @case_record, id: task), method: :delete, class: "button button--ghost" %>
+            </div>
           </li>
         <% end %>
       </ul>
@@ -67,4 +134,14 @@
       </div>
     <% end %>
   <% end %>
+
+  <section id="case-task-form" class="record-modal__section">
+    <div class="record-modal__section-header">
+      <div class="record-modal__section-copy">
+        <p class="eyebrow">Tasks</p>
+        <h2 class="record-modal__section-title">Add follow-through</h2>
+      </div>
+    </div>
+    <%= render "task_form" %>
+  </section>
 </div>

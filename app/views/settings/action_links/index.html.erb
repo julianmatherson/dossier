@@ -1,0 +1,77 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Settings</p>
+    <h1>Action links</h1>
+    <p>Track every active, expired, viewed, and revoked public link from one operator inventory.</p>
+  </div>
+
+  <div class="page-actions">
+    <%= link_to "Policies", workspace_settings_policies_path(workspace_slug: current_workspace.slug), class: "button button--ghost" %>
+  </div>
+</section>
+
+<section class="feature-grid">
+  <% @inventory_counts.each do |label, count| %>
+    <article class="feature-card">
+      <p class="eyebrow"><%= label.to_s.humanize %></p>
+      <h3><%= count %></h3>
+      <p><%= label == :viewed ? "Links opened by recipients." : "#{label.to_s.humanize} links in the current workspace." %></p>
+    </article>
+  <% end %>
+</section>
+
+<section class="panel">
+  <div class="stack-list">
+    <% if @action_links.any? %>
+      <% @action_links.each do |action_link| %>
+        <% subject = action_link.subject %>
+        <% customer_name = subject.try(:customer).try(:display_name) %>
+        <% subject_label = if subject.is_a?(PolicyAcknowledgment)
+          "#{subject.policy_snapshot["name"]} for #{customer_name}"
+        elsif subject.respond_to?(:title)
+          subject.title
+        else
+          subject.class.name if subject.present?
+        end %>
+
+        <article class="list-row">
+          <div>
+            <strong><%= subject_label.presence || action_link.action_type.humanize %></strong>
+            <p><%= action_link.action_type.humanize %> · <%= action_link.sent_to.presence || "Shared manually" %></p>
+            <p>
+              Issued <%= l(action_link.created_at, format: :short) %>
+              <% if action_link.last_sent_at.present? %>
+                · Last sent <%= l(action_link.last_sent_at, format: :short) %>
+              <% end %>
+              <% if action_link.viewed_at.present? %>
+                · Viewed <%= l(action_link.viewed_at, format: :short) %>
+              <% end %>
+              <% if action_link.revoked_at.present? %>
+                · Revoked <%= l(action_link.revoked_at, format: :short) %>
+              <% end %>
+            </p>
+            <p class="monospace"><%= action_link_url(action_link.token) %></p>
+          </div>
+
+          <div class="list-row__meta">
+            <%= status_badge(action_link.inventory_state) %>
+            <% if action_link.available_for_delivery? %>
+              <%= button_to "Resend", resend_workspace_settings_action_link_path(workspace_slug: current_workspace.slug, id: action_link), method: :patch, class: "button button--ghost" %>
+            <% end %>
+            <% unless action_link.completed? %>
+              <%= button_to "Rotate", rotate_workspace_settings_action_link_path(workspace_slug: current_workspace.slug, id: action_link), method: :patch, class: "button button--ghost" %>
+            <% end %>
+            <% if action_link.pending? || action_link.viewed? || action_link.expired? %>
+              <%= button_to "Revoke", revoke_workspace_settings_action_link_path(workspace_slug: current_workspace.slug, id: action_link), method: :patch, class: "button button--ghost" %>
+            <% end %>
+          </div>
+        </article>
+      <% end %>
+    <% else %>
+      <div class="empty-state">
+        <h3>No action links yet</h3>
+        <p>Public approval and signature links will appear here once the workspace issues them.</p>
+      </div>
+    <% end %>
+  </div>
+</section>

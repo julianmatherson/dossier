@@ -24,9 +24,13 @@
     <% end %>
     <% if workspace_permission?(:policies) %>
       <%= link_to "Policies", workspace_settings_policies_path(workspace_slug: current_workspace.slug), class: "app-nav__link #{'is-active' if controller_path == 'settings/policies'}" %>
+      <%= link_to "Action links", workspace_settings_action_links_path(workspace_slug: current_workspace.slug), class: "app-nav__link #{'is-active' if controller_path == 'settings/action_links'}" %>
     <% end %>
     <% if workspace_permission?(:integrations) %>
       <%= link_to "Integrations", workspace_settings_integrations_path(workspace_slug: current_workspace.slug), class: "app-nav__link #{'is-active' if controller_path == 'settings/integrations'}" %>
+    <% end %>
+    <% if privileged_access? %>
+      <%= link_to "Security", workspace_settings_security_path(workspace_slug: current_workspace.slug), class: "app-nav__link #{'is-active' if controller_path == 'settings/security' || controller_path == 'settings/security_sessions'}" %>
     <% end %>
   </nav>
 </aside>

@@ -1,0 +1,43 @@
+<% content_for :title, "Security Check | Dossier" %>
+
+<div class="public-page public-page--auth">
+  <%= render "shared/public_nav" %>
+
+  <section class="auth-shell">
+    <article class="auth-story auth-story--dark">
+      <p class="eyebrow">Privileged access</p>
+      <h1>Verify the operator behind this workspace before Dossier opens admin-grade proof and payment controls.</h1>
+      <p class="lede">
+        Platform admins and workspace owners have elevated access. Dossier requires a second step before those sessions can reach cases, billing, exports, or operations surfaces.
+      </p>
+    </article>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <%= image_tag "dossier-mark.png", alt: "", class: "auth-card__mark" %>
+        <p class="eyebrow">Security code</p>
+        <h2><%= @mfa_mode == "enrollment" ? "Enroll MFA." : "Verify MFA." %></h2>
+        <p class="auth-card__intro">
+          We emailed a six-digit code to <strong><%= @pending_user.email %></strong>.
+          <%= @mfa_mode == "enrollment" ? "Enter it once to turn MFA on for this privileged account." : "Enter it to finish signing in." %>
+        </p>
+
+        <%= form_with url: user_mfa_challenge_path, class: "auth-form" do |form| %>
+          <label class="auth-field">
+            <span>Security code</span>
+            <%= form.text_field :mfa_code, name: :mfa_code, autofocus: true, autocomplete: "one-time-code", inputmode: "numeric", maxlength: 6 %>
+          </label>
+
+          <div class="form-actions">
+            <%= form.submit "Verify code", class: "button button--full" %>
+          </div>
+        <% end %>
+
+        <div class="auth-links">
+          <%= button_to "Send a fresh code", resend_user_mfa_challenge_path, method: :post, class: "button button--ghost" %>
+          <%= link_to "Back to log in", new_user_session_path, class: "inline-link" %>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

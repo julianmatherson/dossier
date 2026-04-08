@@ -1,0 +1,83 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Settings</p>
+    <h1>Security</h1>
+    <p>Privileged sessions, MFA status, and recent access audits for this workspace.</p>
+  </div>
+</section>
+
+<section class="feature-grid">
+  <article class="feature-card">
+    <p class="eyebrow">MFA</p>
+    <h3><%= current_user.mfa_enrolled? ? "Enabled" : "Required at next login" %></h3>
+    <p><%= current_user.requires_mfa? ? "This account is treated as privileged." : "This account is not in the privileged access cohort." %></p>
+  </article>
+  <article class="feature-card">
+    <p class="eyebrow">Active sessions</p>
+    <h3><%= @user_sessions.count(&:active?) %></h3>
+    <p>Visible sessions for <%= current_user.full_name %>.</p>
+  </article>
+  <article class="feature-card">
+    <p class="eyebrow">Lockout</p>
+    <h3><%= current_user.privileged_locked? ? "Locked" : "Clear" %></h3>
+    <p><%= current_user.privileged_locked? ? "Locked until #{l(current_user.privileged_locked_until_at, format: :short)}." : "No current privileged lockout." %></p>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="stack-list">
+    <% @user_sessions.each do |user_session| %>
+      <% current_session = current_user_session.present? && current_user_session.id == user_session.id %>
+      <article class="list-row">
+        <div>
+          <strong><%= current_session ? "Current session" : "Session ##{user_session.id}" %></strong>
+          <p>
+            Signed in <%= l(user_session.signed_in_at, format: :short) %>
+            · Last seen <%= l(user_session.last_seen_at, format: :short) %>
+            <% if user_session.ip_address.present? %>
+              · <%= user_session.ip_address %>
+            <% end %>
+          </p>
+          <p>
+            <%= user_session.mfa_verified_at.present? ? "MFA verified" : "No MFA challenge recorded" %>
+            <% if user_session.revoked_at.present? %>
+              · Revoked <%= l(user_session.revoked_at, format: :short) %>
+            <% elsif user_session.signed_out_at.present? %>
+              · Signed out <%= l(user_session.signed_out_at, format: :short) %>
+            <% end %>
+          </p>
+        </div>
+
+        <div class="list-row__meta">
+          <%= status_badge(user_session.active? ? "active" : "closed") %>
+          <% if user_session.active? %>
+            <%= button_to "Force logout", workspace_settings_security_session_path(workspace_slug: current_workspace.slug, id: user_session), method: :delete, class: "button button--ghost" %>
+          <% end %>
+        </div>
+      </article>
+    <% end %>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="stack-list">
+    <% if @security_audits.any? %>
+      <% @security_audits.each do |audit| %>
+        <article class="list-row">
+          <div>
+            <strong><%= audit.action.humanize %></strong>
+            <p><%= l(audit.created_at, format: :short) %></p>
+          </div>
+          <div class="list-row__meta">
+            <span><%= audit.user&.full_name || "System" %></span>
+          </div>
+        </article>
+      <% end %>
+    <% else %>
+      <div class="empty-state">
+        <h3>No privileged security audit yet</h3>
+        <p>Login, logout, MFA enrollment, role changes, and session revocations will appear here.</p>
+      </div>
+    <% end %>
+  </div>
+</section>

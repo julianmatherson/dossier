@@ -8,7 +8,7 @@ module Users
 
     def create
       build_resource(sign_up_params)
-      resource.system_role = :owner
+      resource.system_role = :member
       resource.time_zone = resource.time_zone.presence || helpers.time_zone_default
 
       validate_signup_context(resource)
@@ -38,6 +38,7 @@ module Users
         set_flash_message! :notice, :signed_up
         sign_up(resource_name, resource)
         session[:membership_id] = membership.id if membership.present?
+        session[:last_seen_at] = Time.current.to_i
         respond_with resource, location: after_sign_up_path_for(resource)
       else
         expire_data_after_sign_in!

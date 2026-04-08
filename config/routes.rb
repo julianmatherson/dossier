@@ -1,9 +1,13 @@
 require "sidekiq/web"
 
 Rails.application.routes.draw do
-  devise_for :users, controllers: { registrations: "users/registrations" }
+  devise_for :users, controllers: { registrations: "users/registrations", sessions: "users/sessions" }
 
-  authenticated :user, ->(user) { user.admin? || user.owner? } do
+  resource :user_mfa_challenge, path: "users/mfa", controller: "users/mfa_challenges", only: [ :new, :create ] do
+    post :resend, on: :collection
+  end
+
+  authenticated :user, ->(user) { user.platform_admin? } do
     mount Sidekiq::Web => "/ops/sidekiq"
   end
 
@@ -27,11 +31,22 @@ Rails.application.routes.draw do
     resources :appointments, only: [ :index, :show, :new, :create, :edit, :update, :destroy ]
     resources :invoices, only: [ :index, :show, :new, :create, :edit, :update, :destroy ]
     resources :recovery_sequences, path: "recovery-queue", only: [ :index, :show, :edit, :update, :destroy ]
-    resources :case_records, path: "cases", only: [ :index, :show, :edit, :update, :destroy ]
+    resources :case_records, path: "cases", only: [ :index, :show, :new, :create, :edit, :update, :destroy ] do
+      resources :case_tasks, only: [ :create, :update, :destroy ]
+    end
     resources :testimonials, only: [ :index, :show, :edit, :update, :destroy ]
     resources :testimonial_requests, path: "testimonial-requests", only: [ :show, :edit, :update, :destroy ]
 
     namespace :settings do
+      resource :security, only: :show, controller: :security
+      resources :security_sessions, path: "security/sessions", only: :destroy
+      resources :action_links, only: :index do
+        member do
+          patch :revoke
+          patch :resend
+          patch :rotate
+        end
+      end
       resource :invoice_workflow, only: [ :edit, :update ]
       resources :policies, only: [ :index, :show, :new, :create, :edit, :update, :destroy ] do
         member do

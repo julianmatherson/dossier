@@ -66,4 +66,24 @@ RSpec.describe "Policies management", type: :request do
     expect(acknowledgment.action_link.action_type).to eq("policy_acknowledgment")
     expect(acknowledgment.action_link.sent_to).to eq("client@example.com")
   end
+
+  it "revokes an active signing link" do
+    policy_template = create(:policy_template, workspace: workspace, name: "Cancellation window")
+    acknowledgment = create(
+      :policy_acknowledgment,
+      workspace: workspace,
+      policy_template: policy_template,
+      customer: customer,
+      appointment: appointment
+    )
+    action_link = create(:action_link, workspace: workspace, subject: acknowledgment, action_type: "policy_acknowledgment", sent_to: customer.email)
+    acknowledgment.update!(action_link: action_link)
+
+    patch revoke_workspace_settings_action_link_path(workspace_slug: workspace.slug, id: action_link), params: {
+      return_to: workspace_settings_policy_path(workspace_slug: workspace.slug, id: policy_template)
+    }
+
+    expect(response).to redirect_to(workspace_settings_policy_path(workspace_slug: workspace.slug, id: policy_template))
+    expect(action_link.reload.status).to eq("revoked")
+  end
 end

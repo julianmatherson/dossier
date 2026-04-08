@@ -1,4 +1,19 @@
-<%= form_with model: @case_record, url: workspace_case_record_path(workspace_slug: current_workspace.slug, id: @case_record), class: "form-grid" do |form| %>
+<% case_form_url = @case_record.persisted? ? workspace_case_record_path(workspace_slug: current_workspace.slug, id: @case_record) : workspace_case_records_path(workspace_slug: current_workspace.slug) %>
+<% cancel_path = if @case_record.persisted?
+  workspace_case_record_path(workspace_slug: current_workspace.slug, id: @case_record)
+elsif @case_record.invoice.present?
+  workspace_invoice_path(workspace_slug: current_workspace.slug, id: @case_record.invoice)
+elsif @case_record.appointment.present?
+  workspace_appointment_path(workspace_slug: current_workspace.slug, id: @case_record.appointment)
+elsif @case_record.job.present?
+  workspace_job_path(workspace_slug: current_workspace.slug, id: @case_record.job)
+elsif @case_record.customer.present?
+  workspace_customer_path(workspace_slug: current_workspace.slug, id: @case_record.customer)
+else
+  workspace_case_records_path(workspace_slug: current_workspace.slug)
+end %>
+
+<%= form_with model: @case_record, url: case_form_url, class: "form-grid" do |form| %>
   <% if @case_record.errors.any? %>
     <div class="form-errors">
       <h3>Fix the highlighted fields</h3>
@@ -11,12 +26,24 @@
   <% end %>
 
   <label>
+    <span>Case type</span>
+    <%= form.select :case_type, CaseRecord.case_types.keys.map { |value| [ value.humanize, value ] } %>
+  </label>
+  <label>
     <span>Customer</span>
-    <%= form.collection_select :customer_id, current_workspace.customers.order(:name), :id, :display_name, { include_blank: "Internal case" } %>
+    <%= form.collection_select :customer_id, @case_customers, :id, :display_name, { include_blank: "Internal case" } %>
   </label>
   <label>
     <span>Job</span>
-    <%= form.collection_select :job_id, current_workspace.jobs.order(:title), :id, :title, { include_blank: "No job" } %>
+    <%= form.collection_select :job_id, @case_jobs, :id, :title, { include_blank: "No job" } %>
+  </label>
+  <label>
+    <span>Appointment</span>
+    <%= form.collection_select :appointment_id, @case_appointments, :id, ->(appointment) { "#{l(appointment.starts_at, format: :short)} · #{appointment.customer.display_name}" }, { include_blank: "No appointment" } %>
+  </label>
+  <label>
+    <span>Invoice</span>
+    <%= form.collection_select :invoice_id, @case_invoices, :id, ->(invoice) { "#{invoice.number} · #{invoice.customer.display_name}" }, { include_blank: "No invoice" } %>
   </label>
   <label>
     <span>Title</span>
@@ -31,8 +58,20 @@
     <%= form.select :priority, CaseRecord.priorities.keys.map { |value| [ value.humanize, value ] } %>
   </label>
   <label>
+    <span>Case owner</span>
+    <%= form.collection_select :assignee_id, @case_assignees, :id, :full_name, { include_blank: "Unassigned" } %>
+  </label>
+  <label>
+    <span>Outcome</span>
+    <%= form.select :outcome, CaseRecord.outcomes.keys.map { |value| [ value.humanize, value ] } %>
+  </label>
+  <label>
     <span>Opened at</span>
     <%= form.datetime_local_field :opened_at %>
+  </label>
+  <label>
+    <span>Due at</span>
+    <%= form.datetime_local_field :due_at %>
   </label>
   <label>
     <span>Closed at</span>
@@ -42,9 +81,13 @@
     <span>Summary</span>
     <%= form.text_area :summary, rows: 6 %>
   </label>
+  <label class="form-grid__full">
+    <span>Evidence checklist</span>
+    <%= form.text_area :evidence_requirements_text, rows: 5, placeholder: "Signed policy copy\nPayment failure screenshot\nAppointment notes" %>
+  </label>
 
   <div class="form-actions form-grid__full">
-    <%= form.submit "Save case", class: "button" %>
-    <%= link_to "Cancel", workspace_case_record_path(workspace_slug: current_workspace.slug, id: @case_record), class: "button button--ghost", data: (turbo_frame_request? ? modal_link_data : {}) %>
+    <%= form.submit(@case_record.persisted? ? "Save case" : "Open case", class: "button") %>
+    <%= link_to "Cancel", cancel_path, class: "button button--ghost", data: (turbo_frame_request? ? modal_link_data : {}) %>
   </div>
 <% end %>

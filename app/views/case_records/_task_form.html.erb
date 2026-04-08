@@ -1,0 +1,28 @@
+<%= form_with model: [ :workspace, @case_record, CaseTask.new ],
+              url: workspace_case_record_case_tasks_path(workspace_slug: current_workspace.slug, case_record_id: @case_record),
+              class: "form-grid" do |form| %>
+  <label>
+    <span>Task title</span>
+    <%= form.text_field :title %>
+  </label>
+  <label>
+    <span>Assignee</span>
+    <%= form.collection_select :assignee_id, @case_assignees, :id, :full_name, { include_blank: "Unassigned" } %>
+  </label>
+  <label>
+    <span>Status</span>
+    <%= form.select :status, CaseTask.statuses.keys.map { |value| [ value.humanize, value ] } %>
+  </label>
+  <label>
+    <span>Due on</span>
+    <%= form.date_field :due_on %>
+  </label>
+  <label class="form-grid__full">
+    <span>Description</span>
+    <%= form.text_area :description, rows: 3 %>
+  </label>
+
+  <div class="form-actions form-grid__full">
+    <%= form.submit "Add task", class: "button button--ghost" %>
+  </div>
+<% end %>

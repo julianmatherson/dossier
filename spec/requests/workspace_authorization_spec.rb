@@ -4,7 +4,7 @@ RSpec.describe "Workspace authorization", type: :request do
   let(:account) { create(:account) }
   let(:workspace) { create(:workspace, account: account) }
   let(:role) { create(:role, :operator_permissions, account: account) }
-  let(:user) { create(:user, system_role: :operator) }
+  let(:user) { create(:user, system_role: :member) }
   let!(:membership) { create(:membership, user: user, account: account, workspace: workspace, role: role) }
   let!(:customer) { create(:customer, workspace: workspace, created_by: user, name: "Harper Lane Homes") }
   let!(:job) { create(:job, workspace: workspace, customer: customer, owner: user, title: "Luxury listing package") }

@@ -13,4 +13,12 @@ class CaseTask < ApplicationRecord
   belongs_to :assignee, class_name: "User", optional: true
 
   validates :title, presence: true
+
+  before_validation :sync_completed_at
+
+  private
+
+  def sync_completed_at
+    self.completed_at = status == "completed" ? (completed_at || Time.current) : nil
+  end
 end
