@@ -1,0 +1,334 @@
+- generic [ref=e2]:
+  - navigation [ref=e3]:
+    - link "Dossier" [ref=e4] [cursor=pointer]:
+      - /url: /
+      - img "Dossier" [ref=e5]
+    - generic [ref=e6]:
+      - link "How it works" [ref=e7] [cursor=pointer]:
+        - /url: /#how-it-works
+      - link "Use cases" [ref=e8] [cursor=pointer]:
+        - /url: /#use-cases
+      - link "Pricing" [ref=e9] [cursor=pointer]:
+        - /url: /pricing
+      - link "Sign in" [ref=e10] [cursor=pointer]:
+        - /url: /users/sign_in
+      - link "Start protecting your work" [ref=e11] [cursor=pointer]:
+        - /url: /users/sign_up
+  - generic [ref=e12]:
+    - generic [ref=e13]:
+      - generic [ref=e15]: For freelancers, side hustles, and small businesses
+      - paragraph [ref=e16]: Proof and payment protection
+      - heading "Protect your payments and your side of the story." [level=1] [ref=e17]
+      - paragraph [ref=e18]: Dossier helps freelancers and small businesses keep receipts, screenshots, signed approvals, deposits, cancellations, and delivered work in one clean client record before a chargeback, ghosting client, or false claim gets expensive.
+      - generic [ref=e19]:
+        - link "Start protecting your work" [ref=e20] [cursor=pointer]:
+          - /url: /users/sign_up
+        - link "See pricing" [ref=e21] [cursor=pointer]:
+          - /url: /#pricing
+      - generic [ref=e22]:
+        - generic [ref=e23]: Protect deposits and cancellation policies
+        - generic [ref=e24]: Defend chargebacks with a clean timeline
+        - generic [ref=e25]: Look organized before things get weird
+      - generic "Examples of proof stored in Dossier" [ref=e26]:
+        - generic [ref=e27]: Deposit receipts
+        - generic [ref=e28]: Screenshots and texts
+        - generic [ref=e29]: Signed policies
+        - generic [ref=e30]: Before-and-after photos
+        - generic [ref=e31]: Invoices and approvals
+        - generic [ref=e32]: Delivery notes
+    - article [ref=e34]:
+      - generic [ref=e35]:
+        - generic [ref=e36]:
+          - paragraph [ref=e37]: Client record
+          - heading "Kitchen refresh for Maya Flores" [level=2] [ref=e38]
+        - generic [ref=e39]: Dispute-ready
+      - generic [ref=e40]:
+        - generic [ref=e41]:
+          - paragraph [ref=e42]: Client Timeline
+          - generic [ref=e43]:
+            - strong [ref=e44]: Estimate approved
+            - generic [ref=e45]: Signed scope and price confirmed on April 2
+          - generic [ref=e46]:
+            - strong [ref=e47]: Deposit paid
+            - generic [ref=e48]: Card receipt stored with the booking note
+          - generic [ref=e49]:
+            - strong [ref=e50]: Before-and-after photos uploaded
+            - generic [ref=e51]: Timestamped images attached to the finished job
+          - generic [ref=e52]:
+            - strong [ref=e53]: Charge disputed
+            - generic [ref=e54]: Timeline and evidence packet ready to export
+        - generic [ref=e55]:
+          - generic [ref=e56]:
+            - paragraph [ref=e57]: Proof Vault
+            - list [ref=e58]:
+              - listitem [ref=e59]:
+                - generic [ref=e60]: PDF
+                - strong [ref=e61]: Signed cancellation policy
+              - listitem [ref=e62]:
+                - generic [ref=e63]: INV
+                - strong [ref=e64]: Deposit receipt
+              - listitem [ref=e65]:
+                - generic [ref=e66]: IMG
+                - strong [ref=e67]: Before-and-after photos
+              - listitem [ref=e68]:
+                - generic [ref=e69]: MSG
+                - strong [ref=e70]: Client approval thread
+          - generic [ref=e71]:
+            - paragraph [ref=e72]: Protection snapshot
+            - strong [ref=e73]: No-show and cancellation terms acknowledged
+            - paragraph [ref=e74]: Stored before the appointment was confirmed, not after the problem started.
+            - generic [ref=e75]:
+              - generic [ref=e76]:
+                - generic [ref=e77]: 7 proof items
+                - strong [ref=e78]: Ready for export
+              - generic [ref=e79]:
+                - generic [ref=e80]: 1 clean packet
+                - strong [ref=e81]: Bank or client response
+  - generic [ref=e82]:
+    - generic [ref=e83]:
+      - paragraph [ref=e84]: Trust framing
+      - heading "Made for people who cannot shrug off lost income." [level=2] [ref=e85]
+      - paragraph [ref=e86]: Dossier is built for the operators who deal with flaky clients, disputed charges, no-shows, scope changes, and payment chaos without a full back office behind them.
+    - generic "Dossier audiences" [ref=e87]:
+      - generic [ref=e88]: Freelancers
+      - generic [ref=e89]: Photographers
+      - generic [ref=e90]: Contractors
+      - generic [ref=e91]: Cleaners
+      - generic [ref=e92]: Barbers
+      - generic [ref=e93]: Coaches
+      - generic [ref=e94]: Landlords
+      - generic [ref=e95]: Small agencies
+      - generic [ref=e96]: Resellers
+      - generic [ref=e97]: Mobile services
+  - generic [ref=e98]:
+    - generic [ref=e99]:
+      - paragraph [ref=e100]: Why people switch
+      - heading "Manual proof falls apart the moment a client changes the story." [level=2] [ref=e101]
+      - paragraph [ref=e102]: If your record is split across text threads, invoices, email, notes, cloud folders, and camera roll screenshots, you do not have a clean record. You have fragments.
+    - generic [ref=e103]:
+      - article [ref=e104]:
+        - paragraph [ref=e105]: Manual chaos
+        - heading "The usual scramble" [level=3] [ref=e106]
+        - list [ref=e107]:
+          - listitem [ref=e108]: Search five places to rebuild the same conversation.
+          - listitem [ref=e109]: Hope the deposit policy was actually sent before the client pushes back.
+          - listitem [ref=e110]: Explain your memory instead of showing a clean timeline.
+      - article [ref=e111]:
+        - paragraph [ref=e112]: Dossier clarity
+        - heading "What changes" [level=3] [ref=e113]
+        - list [ref=e114]:
+          - listitem [ref=e115]: One client record keeps the promise, the work, the money, and the proof together.
+          - listitem [ref=e116]: Deposits, cancellations, approvals, and delivery proof stay attached to the job that created them.
+          - listitem [ref=e117]: Export a clean packet when the charge is disputed instead of improvising under pressure.
+  - generic [ref=e118]:
+    - generic [ref=e119]:
+      - paragraph [ref=e120]: Product modules
+      - heading "Everything points back to proof, protection, and getting paid." [level=2] [ref=e121]
+      - paragraph [ref=e122]: Dossier is not a bloated operations suite. It is a tight set of tools for keeping your side of the story organized, professional, and ready when someone changes theirs.
+    - generic [ref=e123]:
+      - article [ref=e124]:
+        - generic [ref=e125]:
+          - paragraph [ref=e126]: Proof Vault
+          - generic [ref=e127]: Receipts to signed terms
+        - heading "Keep every receipt, screenshot, photo, file, and signed term in one place." [level=3] [ref=e128]
+        - paragraph [ref=e129]: Dossier gives you one clean home for the evidence that usually gets scattered across texts, email, cloud drives, camera rolls, and payment apps.
+        - list [ref=e130]:
+          - listitem [ref=e131]: Save invoices, deposits, before-and-after photos, approvals, signed policies, and client messages beside the same job.
+          - listitem [ref=e132]: Pull up the exact receipt, screenshot, or file you need without digging through old threads.
+          - listitem [ref=e133]: Store proof before things get weird instead of rebuilding the story after the fact.
+        - link "See Proof Vault" [ref=e134] [cursor=pointer]:
+          - /url: /platform/proof-vault
+      - article [ref=e135]:
+        - generic [ref=e136]:
+          - paragraph [ref=e137]: Client Timeline
+          - generic [ref=e138]: One story in order
+        - heading "Turn scattered client activity into a timeline you can actually use." [level=3] [ref=e139]
+        - paragraph [ref=e140]: Every estimate, approval, deposit, appointment, delivery, follow-up, and dispute note lands in order so the story is obvious under pressure.
+        - list [ref=e141]:
+          - listitem [ref=e142]: Keep the promise, the work, and the money trail attached to the same record.
+          - listitem [ref=e143]: See what was agreed to, what changed, and what happened next without relying on memory.
+          - listitem [ref=e144]: Show a client, bank, or teammate a clean timeline instead of a pile of disconnected proof.
+        - link "See Client Timeline" [ref=e145] [cursor=pointer]:
+          - /url: /platform/client-timeline
+      - article [ref=e146]:
+        - generic [ref=e147]:
+          - paragraph [ref=e148]: Protection Tools
+          - generic [ref=e149]: Deposits and policies
+        - heading "Back up deposits, no-shows, scope changes, and cancellations before they cost you." [level=3] [ref=e150]
+        - paragraph [ref=e151]: Policies, confirmations, and signed approvals stay tied to the exact work they protect so you are not left proving the basics by hand.
+        - list [ref=e152]:
+          - listitem [ref=e153]: Send deposit terms, cancellation windows, and approval requests from the same record.
+          - listitem [ref=e154]: Keep signed acknowledgments and proof of delivery attached to the job, invoice, or appointment.
+          - listitem [ref=e155]: Make your business look organized and serious before a dispute starts.
+        - link "See Protection Tools" [ref=e156] [cursor=pointer]:
+          - /url: /platform/protection-tools
+      - article [ref=e157]:
+        - generic [ref=e158]:
+          - paragraph [ref=e159]: Recovery Tools
+          - generic [ref=e160]: Stay on the money
+        - heading "Stay ready when a card fails, an invoice goes late, or a client disputes the charge." [level=3] [ref=e161]
+        - paragraph [ref=e162]: Recovery notes, follow-ups, payment attempts, and evidence exports live in the same record as the original work, which means less chaos when money gets tight.
+        - list [ref=e163]:
+          - listitem [ref=e164]: Track overdue follow-ups and payment issues without spinning up a second system.
+          - listitem [ref=e165]: Build dispute-ready packets from the timeline and proof you already captured.
+          - listitem [ref=e166]: Protect income without turning yourself into a legal clerk.
+        - link "See Recovery Tools" [ref=e167] [cursor=pointer]:
+          - /url: /platform/recovery-tools
+  - generic [ref=e168]:
+    - generic [ref=e169]:
+      - paragraph [ref=e170]: What the product makes obvious
+      - heading "Store proof before the dispute. Use it when the pressure shows up." [level=2] [ref=e171]
+      - paragraph [ref=e172]: "Dossier is built around the exact moments small businesses usually lose time, money, and credibility: booking, approval, delivery, payment follow-up, and dispute defense."
+    - generic [ref=e173]:
+      - article [ref=e174]:
+        - paragraph [ref=e175]: Before the job
+        - heading "Keep the booking, deposit, and policy trail tight." [level=3] [ref=e176]
+        - generic [ref=e177]:
+          - generic [ref=e178]:
+            - text: Estimate
+            - strong [ref=e179]: Approved by client
+          - generic [ref=e180]:
+            - text: Deposit
+            - strong [ref=e181]: Receipt saved to the record
+          - generic [ref=e182]:
+            - text: Policy
+            - strong [ref=e183]: Cancellation terms acknowledged
+      - article [ref=e184]:
+        - paragraph [ref=e185]: During the work
+        - heading "Keep proof of delivery while the details are fresh." [level=3] [ref=e186]
+        - generic [ref=e187]:
+          - generic [ref=e188]:
+            - text: Files
+            - strong [ref=e189]: Photos, notes, and receipts stay attached
+          - generic [ref=e190]:
+            - text: Messages
+            - strong [ref=e191]: Approvals and changes sit in the same story
+      - article [ref=e192]:
+        - paragraph [ref=e193]: After the problem
+        - heading "Answer disputes with a clean packet, not a panic search." [level=3] [ref=e194]
+        - generic [ref=e195]:
+          - generic [ref=e196]:
+            - text: Timeline
+            - strong [ref=e197]: Ordered events that read clearly
+          - generic [ref=e198]:
+            - text: Export
+            - strong [ref=e199]: One packet for the bank, client, or case file
+  - generic [ref=e200]:
+    - generic [ref=e201]:
+      - paragraph [ref=e202]: Use cases
+      - heading "Built for work that gets questioned after the fact." [level=2] [ref=e203]
+      - paragraph [ref=e204]: Whether you book appointments, send invoices, deliver files, or manage scope changes, Dossier helps you keep a cleaner record than your inbox ever will.
+    - generic [ref=e205]:
+      - article [ref=e206]:
+        - heading "Freelancers proving delivered work" [level=3] [ref=e207]
+        - paragraph [ref=e208]: Keep the estimate, approval, delivered files, revision trail, and payment record in one place when a client suddenly forgets what was done.
+      - article [ref=e209]:
+        - heading "Service providers defending deposits" [level=3] [ref=e210]
+        - paragraph [ref=e211]: Show the booking details, signed terms, reminder history, and cancellation policy when someone asks for the money back after the slot is gone.
+      - article [ref=e212]:
+        - heading "Small businesses fighting chargebacks" [level=3] [ref=e213]
+        - paragraph [ref=e214]: Pull a clean record of the sale, messages, proof of delivery, and timeline instead of scrambling after the dispute notice lands.
+      - article [ref=e215]:
+        - heading "Contractors documenting scope changes" [level=3] [ref=e216]
+        - paragraph [ref=e217]: Track approvals, added work, material receipts, progress photos, and signoff so the final invoice is backed up by the actual record.
+      - article [ref=e218]:
+        - heading "Appointment businesses enforcing no-show rules" [level=3] [ref=e219]
+        - paragraph [ref=e220]: Keep booking confirmations, reminder sends, policy acknowledgments, and payment status visible when a client misses the appointment.
+      - article [ref=e221]:
+        - heading "Sellers organizing evidence for claims" [level=3] [ref=e222]
+        - paragraph [ref=e223]: Store order details, shipping proof, customer messages, and case notes together so claims do not turn into guesswork.
+  - generic [ref=e224]:
+    - generic [ref=e225]:
+      - paragraph [ref=e226]: Pricing
+      - heading "Accessible pricing for people who actually feel the loss." [level=2] [ref=e227]
+      - paragraph [ref=e228]: Start small, look more legitimate immediately, and upgrade when dispute pressure, staff handoffs, or volume make the shared record even more valuable.
+    - generic [ref=e229]:
+      - article [ref=e230]:
+        - generic [ref=e231]:
+          - generic [ref=e232]:
+            - paragraph [ref=e233]: Solo
+            - heading "Freelancers and side hustles" [level=3] [ref=e234]
+          - generic [ref=e235]: Good for one-person shops
+        - paragraph [ref=e236]: $29/mo
+        - paragraph [ref=e237]: Start with a clean proof record for every client, project, or appointment.
+        - list [ref=e238]:
+          - listitem [ref=e239]: Proof Vault for receipts, screenshots, photos, and signed approvals
+          - listitem [ref=e240]: Client Timeline for estimates, deposits, delivery, and follow-up
+          - listitem [ref=e241]: Basic recovery tracking and payment reminders
+          - listitem [ref=e242]: One user with room to look instantly more organized
+        - link "Start protecting your work" [ref=e243] [cursor=pointer]:
+          - /url: /users/sign_up
+      - article [ref=e244]:
+        - generic [ref=e245]:
+          - generic [ref=e246]:
+            - paragraph [ref=e247]: Pro
+            - heading "Serious small businesses" [level=3] [ref=e248]
+          - generic [ref=e249]: Most popular
+        - paragraph [ref=e250]: $99/mo
+        - paragraph [ref=e251]: Best for operators who handle deposits, handoffs, or disputes every month.
+        - list [ref=e252]:
+          - listitem [ref=e253]: Everything in Solo
+          - listitem [ref=e254]: Protection tools for deposits, cancellations, no-shows, and scope approvals
+          - listitem [ref=e255]: Dispute-ready exports and stronger recovery workflow
+          - listitem [ref=e256]: Shared visibility for the people who touch the same client record
+        - link "Start protecting your work" [ref=e257] [cursor=pointer]:
+          - /url: /users/sign_up
+      - article [ref=e258]:
+        - generic [ref=e259]:
+          - generic [ref=e260]:
+            - paragraph [ref=e261]: Team
+            - heading "Teams and multi-user operations" [level=3] [ref=e262]
+          - generic [ref=e263]: For higher volume
+        - paragraph [ref=e264]: $299/mo
+        - paragraph [ref=e265]: For shops, agencies, and service teams that need a tighter record across multiple operators.
+        - list [ref=e266]:
+          - listitem [ref=e267]: Everything in Pro
+          - listitem [ref=e268]: Advanced roles and shared queue visibility
+          - listitem [ref=e269]: Clearer accountability across multiple operators
+          - listitem [ref=e270]: Higher limits with onboarding help for heavier workflows
+        - link "Start protecting your work" [ref=e271] [cursor=pointer]:
+          - /url: /users/sign_up
+    - generic [ref=e272]:
+      - generic [ref=e273]: Workspace-scoped client records
+      - generic [ref=e274]: Receipts, screenshots, photos, and file storage
+      - generic [ref=e275]: Visible payment and approval history
+      - generic [ref=e276]: Clean support without hidden-fee energy
+    - article [ref=e277]:
+      - paragraph [ref=e278]: Optional add-on
+      - heading "Optional recovery-aligned pricing" [level=3] [ref=e279]
+      - paragraph [ref=e280]: If your business is collections-heavy and you want a lower base with a capped success fee, Dossier can support that as an add-on conversation. The standard plans stay simple on purpose.
+      - link "See full pricing" [ref=e281] [cursor=pointer]:
+        - /url: /pricing
+  - generic [ref=e282]:
+    - generic [ref=e283]:
+      - paragraph [ref=e284]: FAQ
+      - heading "Questions people ask before they trust a tool with their proof." [level=2] [ref=e285]
+    - generic [ref=e286]:
+      - article [ref=e287]:
+        - heading "What kind of businesses is Dossier for?" [level=3] [ref=e288]
+        - paragraph [ref=e289]: Dossier is built for freelancers, solo operators, side hustles, and small businesses that need a cleaner way to prove what was agreed to, what was delivered, and what got paid.
+      - article [ref=e290]:
+        - heading "Does this help with chargebacks?" [level=3] [ref=e291]
+        - paragraph [ref=e292]: Yes. Dossier keeps the receipts, screenshots, approvals, messages, and timeline in one place so you can respond with a cleaner record when a payment gets disputed.
+      - article [ref=e293]:
+        - heading "Can I store screenshots, receipts, and signed approvals?" [level=3] [ref=e294]
+        - paragraph [ref=e295]: "Yes. Proof Vault is built for the real mix of files and evidence people actually rely on: screenshots, receipts, photos, signed terms, invoices, messages, and follow-up notes."
+      - article [ref=e296]:
+        - heading "Can I use it for deposits and cancellations?" [level=3] [ref=e297]
+        - paragraph [ref=e298]: Yes. Dossier is designed to keep deposit terms, cancellation windows, confirmations, and acknowledgments tied to the underlying work so you are not reconstructing the basics later.
+      - article [ref=e299]:
+        - heading "Do I need a team to use it?" [level=3] [ref=e300]
+        - paragraph [ref=e301]: No. The Solo plan is made for one-person businesses, and the workflow still feels clean if you are the only one running the record.
+      - article [ref=e302]:
+        - heading "What happens if a client disputes payment?" [level=3] [ref=e303]
+        - paragraph [ref=e304]: Open the client record, review the timeline, pull the supporting proof, and export the evidence packet you need. Dossier helps you stay organized when the story changes.
+  - generic [ref=e305]:
+    - generic [ref=e306]:
+      - paragraph [ref=e307]: Start before the dispute
+      - heading "Keep your proof in one place before the story changes." [level=2] [ref=e308]
+      - paragraph [ref=e309]: Dossier helps hard-working operators protect income, document the work, and look prepared the moment someone pushes back.
+    - generic [ref=e310]:
+      - link "Start protecting your work" [ref=e311] [cursor=pointer]:
+        - /url: /users/sign_up
+      - link "See how Dossier works" [ref=e312] [cursor=pointer]:
+        - /url: /pricing

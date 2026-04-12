@@ -24,3 +24,4 @@
 - Draft, scheduled, in-progress, completed, disputed, and archived records
 - Multiple operators, invited memberships, and cross-workspace admin access
 - Audit entries, messages, attachments, webhook deliveries, and fuller event ledger coverage
+- AI assist enabled on the primary workspace with one logged run, one pending suggestion, one auto-created task, and AI signal events

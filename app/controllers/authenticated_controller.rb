@@ -14,7 +14,23 @@ class AuthenticatedController < ApplicationController
     invoices: %w[invoice_generated payment_failed invoice_overdue],
     recovery: %w[recovery_sequence_started recovery_sequence_stopped],
     testimonials: %w[testimonial_requested testimonial_received],
-    cases: %w[case_opened]
+    cases: %w[case_opened],
+    ai_assist: %w[ai_signal_detected ai_task_created ai_suggestion_approved ai_digest_completed]
+  }.freeze
+  TASK_PERMISSION_BY_SUBJECT = {
+    "Customer" => :customers,
+    "Job" => :jobs,
+    "Appointment" => :appointments,
+    "Invoice" => :invoices,
+    "RecoverySequence" => :recovery,
+    "CaseRecord" => :cases,
+    "Testimonial" => :testimonials,
+    "TestimonialRequest" => :testimonials,
+    "PolicyTemplate" => :policies,
+    "PolicyAcknowledgment" => :policies,
+    "ActionLink" => :policies,
+    "Integration" => :integrations,
+    "WebhookDelivery" => :integrations
   }.freeze
 
   before_action :authenticate_user!
@@ -23,7 +39,7 @@ class AuthenticatedController < ApplicationController
   before_action :enforce_session_timeout!
   before_action :set_current_workspace!
 
-  helper_method :workspace_permission?, :privileged_access?
+  helper_method :workspace_permission?, :privileged_access?, :task_visible?, :tasks_access?
 
   def self.require_workspace_permission(permission, **options)
     before_action(**options) { require_workspace_permission!(permission) }
@@ -97,6 +113,28 @@ class AuthenticatedController < ApplicationController
     EVENT_TYPES_BY_PERMISSION.each_with_object([]) do |(permission, event_types), visible_event_types|
       visible_event_types.concat(event_types) if workspace_permission?(permission)
     end.uniq
+  end
+
+  def tasks_access?
+    return true if workspace_permission?(:all)
+
+    TASK_PERMISSION_BY_SUBJECT.values.uniq.any? { |permission| workspace_permission?(permission) } || workspace_permission?(:ai_assist)
+  end
+
+  def visible_workspace_tasks
+    @visible_workspace_tasks ||= current_workspace.tasks
+      .includes(:assignee, :created_by, :case_record, :ai_suggestion)
+      .recent_first
+      .select { |task| task_visible?(task) }
+  end
+
+  def task_visible?(task)
+    return false unless tasks_access?
+    return workspace_permission?(:cases) if task.case_record.present? || task.case_id.present?
+    return workspace_permission?(:ai_assist) || privileged_access? if task.subject.blank?
+
+    permission = TASK_PERMISSION_BY_SUBJECT[task.subject_type]
+    permission.present? ? workspace_permission?(permission) : workspace_permission?(:ai_assist)
   end
 
   def enforce_session_timeout!

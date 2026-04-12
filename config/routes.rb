@@ -30,12 +30,23 @@ Rails.application.routes.draw do
     resources :jobs, only: [ :index, :show, :new, :create, :edit, :update, :destroy ]
     resources :appointments, only: [ :index, :show, :new, :create, :edit, :update, :destroy ]
     resources :invoices, only: [ :index, :show, :new, :create, :edit, :update, :destroy ]
+    resources :tasks, only: [ :index, :update ]
     resources :recovery_sequences, path: "recovery-queue", only: [ :index, :show, :edit, :update, :destroy ]
     resources :case_records, path: "cases", only: [ :index, :show, :new, :create, :edit, :update, :destroy ] do
       resources :case_tasks, only: [ :create, :update, :destroy ]
     end
     resources :testimonials, only: [ :index, :show, :edit, :update, :destroy ]
     resources :testimonial_requests, path: "testimonial-requests", only: [ :show, :edit, :update, :destroy ]
+
+    namespace :ai do
+      resource :triage, only: :show, controller: :triage do
+        post :run, on: :collection
+      end
+      resources :suggestions, only: [] do
+        patch :approve, on: :member
+        patch :dismiss, on: :member
+      end
+    end
 
     namespace :settings do
       resource :security, only: :show, controller: :security
@@ -48,6 +59,7 @@ Rails.application.routes.draw do
         end
       end
       resource :invoice_workflow, only: [ :edit, :update ]
+      resource :ai, only: [ :edit, :update ], controller: :ai
       resources :policies, only: [ :index, :show, :new, :create, :edit, :update, :destroy ] do
         member do
           get :request_signature

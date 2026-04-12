@@ -17,7 +17,10 @@ class User < ApplicationRecord
   has_many :assigned_appointments, class_name: "Appointment", foreign_key: :assigned_user_id, inverse_of: :assigned_user, dependent: :nullify
   has_many :opened_cases, class_name: "CaseRecord", foreign_key: :opened_by_id, inverse_of: :opened_by, dependent: :nullify
   has_many :assigned_cases, class_name: "CaseRecord", foreign_key: :assignee_id, inverse_of: :assignee, dependent: :nullify
-  has_many :assigned_tasks, class_name: "CaseTask", foreign_key: :assignee_id, inverse_of: :assignee, dependent: :nullify
+  has_many :assigned_tasks, class_name: "Task", foreign_key: :assignee_id, inverse_of: :assignee, dependent: :nullify
+  has_many :created_tasks, class_name: "Task", foreign_key: :created_by_id, inverse_of: :created_by, dependent: :nullify
+  has_many :ai_runs, foreign_key: :actor_id, inverse_of: :actor, dependent: :nullify
+  has_many :reviewed_ai_suggestions, class_name: "AiSuggestion", foreign_key: :reviewer_id, inverse_of: :reviewer, dependent: :nullify
   has_many :audit_entries, dependent: :nullify
 
   validates :first_name, :last_name, presence: true

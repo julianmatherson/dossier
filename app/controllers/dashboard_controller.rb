@@ -27,5 +27,6 @@ class DashboardController < AuthenticatedController
     else
       RecoverySequence.none
     end
+    @open_tasks = visible_workspace_tasks.reject(&:completed?).first(6)
   end
 end

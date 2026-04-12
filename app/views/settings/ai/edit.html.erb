@@ -1,0 +1,87 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Settings</p>
+    <h1>AI assist</h1>
+    <p>Configure workspace AI, automatic task creation, event authority, and detector behavior.</p>
+  </div>
+</section>
+
+<%= form_with scope: :ai_settings, url: workspace_settings_ai_path(workspace_slug: current_workspace.slug), method: :patch, class: "form-grid" do |form| %>
+  <label class="form-grid__full checkbox-row">
+    <%= form.check_box :enabled, checked: @ai_settings["enabled"] %>
+    <span>Enable AI assist for this workspace</span>
+  </label>
+
+  <label>
+    <span>Provider</span>
+    <%= form.select :provider_key, options_for_select(Ai::Settings::PROVIDER_KEYS.map { |key| [ key.humanize, key ] }, @ai_settings["provider_key"]) %>
+  </label>
+
+  <label>
+    <span>Model name</span>
+    <%= form.text_field :model_name, value: @ai_settings["model_name"], placeholder: "gpt-5-mini or provider-specific model" %>
+  </label>
+
+  <label>
+    <span>Prompt version</span>
+    <%= form.text_field :prompt_version, value: @ai_settings["prompt_version"] %>
+  </label>
+
+  <label>
+    <span>Redaction mode</span>
+    <%= form.select :redaction_mode, options_for_select(Ai::Settings::REDACTION_MODES.map { |mode| [ mode.humanize, mode ] }, @ai_settings["redaction_mode"]) %>
+  </label>
+
+  <label>
+    <span>Auto-task confidence threshold</span>
+    <%= form.number_field :auto_create_task_threshold, value: @ai_settings["auto_create_task_threshold"], step: 0.01, min: 0.0, max: 1.0 %>
+  </label>
+
+  <label class="form-grid__full">
+    <span>Event authority</span>
+    <%= form.select :event_authority_mode, options_for_select(Ai::Settings::EVENT_AUTHORITY_MODES.map { |mode| [ mode.humanize, mode ] }, @ai_settings["event_authority_mode"]) %>
+    <span class="workflow-note__text">Signal events are always allowed. Operational event promotion stays limited to a narrow whitelist.</span>
+  </label>
+
+  <fieldset class="form-grid__full ai-settings__fieldset">
+    <legend>Operational event whitelist</legend>
+    <% @event_whitelist_options.each do |event_type| %>
+      <label class="checkbox-row">
+        <%= form.check_box :event_whitelist, { multiple: true, checked: Array(@ai_settings["event_whitelist"]).include?(event_type) }, event_type, nil %>
+        <span><%= event_type.humanize %></span>
+      </label>
+    <% end %>
+  </fieldset>
+
+  <fieldset class="form-grid__full ai-settings__fieldset">
+    <legend>Detectors</legend>
+    <div class="task-list">
+      <% @detector_defaults.each do |detector_key, detector_defaults| %>
+        <% detector_settings = @ai_settings.fetch("detectors", {}).fetch(detector_key, detector_defaults) %>
+        <article class="list-row">
+          <div>
+            <p class="eyebrow">Detector</p>
+            <h3><%= detector_key.humanize %></h3>
+            <p>Choose whether this detector stays off, suggests work, or auto-creates safe internal tasks.</p>
+          </div>
+          <div class="list-row__meta list-row__meta--tasks">
+            <label class="checkbox-row">
+              <%= hidden_field_tag "ai_settings[detectors][#{detector_key}][enabled]", "0" %>
+              <%= check_box_tag "ai_settings[detectors][#{detector_key}][enabled]", "1", detector_settings["enabled"] %>
+              <span>Enabled</span>
+            </label>
+            <label>
+              <span>Automation</span>
+              <%= select_tag "ai_settings[detectors][#{detector_key}][automation]", options_for_select(Ai::Settings::DETECTOR_AUTOMATION_MODES.map { |mode| [ mode.humanize, mode ] }, detector_settings["automation"]) %>
+            </label>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div class="form-actions form-grid__full">
+    <%= form.submit "Save AI settings", class: "button" %>
+    <%= link_to "Open AI triage", workspace_ai_triage_path(workspace_slug: current_workspace.slug), class: "button button--ghost" %>
+  </div>
+<% end %>

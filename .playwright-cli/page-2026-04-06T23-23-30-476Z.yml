@@ -1,0 +1,179 @@
+- generic [ref=e2]:
+  - navigation [ref=e3]:
+    - link "Dossier" [ref=e4] [cursor=pointer]:
+      - /url: /
+      - img "Dossier" [ref=e5]
+    - generic [ref=e6]:
+      - link "How it works" [ref=e7] [cursor=pointer]:
+        - /url: /#how-it-works
+      - link "Use cases" [ref=e8] [cursor=pointer]:
+        - /url: /#use-cases
+      - link "Pricing" [ref=e9] [cursor=pointer]:
+        - /url: /pricing
+      - link "Sign in" [ref=e10] [cursor=pointer]:
+        - /url: /users/sign_in
+      - link "Start protecting your work" [ref=e11] [cursor=pointer]:
+        - /url: /users/sign_up
+  - generic [ref=e12]:
+    - generic [ref=e13]:
+      - paragraph [ref=e14]: Pricing
+      - heading "Simple pricing for cleaner records and safer payments." [level=1] [ref=e15]
+      - paragraph [ref=e16]: Pick the plan that matches how much money, proof, and team handoff pressure you carry. The value should make sense in under 30 seconds.
+    - generic [ref=e17]:
+      - link "Start protecting your work" [ref=e18] [cursor=pointer]:
+        - /url: /users/sign_up
+      - link "Back to homepage" [ref=e19] [cursor=pointer]:
+        - /url: /
+  - generic [ref=e21]:
+    - article [ref=e22]:
+      - generic [ref=e23]:
+        - generic [ref=e24]:
+          - paragraph [ref=e25]: Solo
+          - heading "Freelancers and side hustles" [level=3] [ref=e26]
+        - generic [ref=e27]: Good for one-person shops
+      - paragraph [ref=e28]: $29/mo
+      - paragraph [ref=e29]: Start with a clean proof record for every client, project, or appointment.
+      - list [ref=e30]:
+        - listitem [ref=e31]: Proof Vault for receipts, screenshots, photos, and signed approvals
+        - listitem [ref=e32]: Client Timeline for estimates, deposits, delivery, and follow-up
+        - listitem [ref=e33]: Basic recovery tracking and payment reminders
+        - listitem [ref=e34]: One user with room to look instantly more organized
+      - link "Start protecting your work" [ref=e35] [cursor=pointer]:
+        - /url: /users/sign_up
+    - article [ref=e36]:
+      - generic [ref=e37]:
+        - generic [ref=e38]:
+          - paragraph [ref=e39]: Pro
+          - heading "Serious small businesses" [level=3] [ref=e40]
+        - generic [ref=e41]: Most popular
+      - paragraph [ref=e42]: $99/mo
+      - paragraph [ref=e43]: Best for operators who handle deposits, handoffs, or disputes every month.
+      - list [ref=e44]:
+        - listitem [ref=e45]: Everything in Solo
+        - listitem [ref=e46]: Protection tools for deposits, cancellations, no-shows, and scope approvals
+        - listitem [ref=e47]: Dispute-ready exports and stronger recovery workflow
+        - listitem [ref=e48]: Shared visibility for the people who touch the same client record
+      - link "Start protecting your work" [ref=e49] [cursor=pointer]:
+        - /url: /users/sign_up
+    - article [ref=e50]:
+      - generic [ref=e51]:
+        - generic [ref=e52]:
+          - paragraph [ref=e53]: Team
+          - heading "Teams and multi-user operations" [level=3] [ref=e54]
+        - generic [ref=e55]: For higher volume
+      - paragraph [ref=e56]: $299/mo
+      - paragraph [ref=e57]: For shops, agencies, and service teams that need a tighter record across multiple operators.
+      - list [ref=e58]:
+        - listitem [ref=e59]: Everything in Pro
+        - listitem [ref=e60]: Advanced roles and shared queue visibility
+        - listitem [ref=e61]: Clearer accountability across multiple operators
+        - listitem [ref=e62]: Higher limits with onboarding help for heavier workflows
+      - link "Start protecting your work" [ref=e63] [cursor=pointer]:
+        - /url: /users/sign_up
+  - generic [ref=e64]:
+    - generic [ref=e65]:
+      - paragraph [ref=e66]: What changes by plan
+      - heading "Clear enough to compare at a glance." [level=2] [ref=e67]
+      - paragraph [ref=e68]: Dossier keeps the core story simple. Higher plans add stronger protection, better shared visibility, and cleaner recovery support when the stakes grow.
+    - table [ref=e70]:
+      - rowgroup [ref=e71]:
+        - row "Included Solo Pro Team" [ref=e72]:
+          - columnheader "Included" [ref=e73]
+          - columnheader "Solo" [ref=e74]
+          - columnheader "Pro" [ref=e75]
+          - columnheader "Team" [ref=e76]
+      - rowgroup [ref=e77]:
+        - row "Proof Vault Included Included Included" [ref=e78]:
+          - rowheader "Proof Vault" [ref=e79]
+          - cell "Included" [ref=e80]:
+            - generic [ref=e81]: Included
+          - cell "Included" [ref=e82]:
+            - generic [ref=e83]: Included
+          - cell "Included" [ref=e84]:
+            - generic [ref=e85]: Included
+        - row "Client Timeline Included Included Included" [ref=e86]:
+          - rowheader "Client Timeline" [ref=e87]
+          - cell "Included" [ref=e88]:
+            - generic [ref=e89]: Included
+          - cell "Included" [ref=e90]:
+            - generic [ref=e91]: Included
+          - cell "Included" [ref=e92]:
+            - generic [ref=e93]: Included
+        - row "Deposits, cancellations, and signed approvals Basic Advanced Advanced" [ref=e94]:
+          - rowheader "Deposits, cancellations, and signed approvals" [ref=e95]
+          - cell "Basic" [ref=e96]:
+            - generic [ref=e97]: Basic
+          - cell "Advanced" [ref=e98]:
+            - generic [ref=e99]: Advanced
+          - cell "Advanced" [ref=e100]:
+            - generic [ref=e101]: Advanced
+        - row "Payment reminders and recovery tracking Basic Included Included" [ref=e102]:
+          - rowheader "Payment reminders and recovery tracking" [ref=e103]
+          - cell "Basic" [ref=e104]:
+            - generic [ref=e105]: Basic
+          - cell "Included" [ref=e106]:
+            - generic [ref=e107]: Included
+          - cell "Included" [ref=e108]:
+            - generic [ref=e109]: Included
+        - row "Dispute-ready exports Basic Included Included" [ref=e110]:
+          - rowheader "Dispute-ready exports" [ref=e111]
+          - cell "Basic" [ref=e112]:
+            - generic [ref=e113]: Basic
+          - cell "Included" [ref=e114]:
+            - generic [ref=e115]: Included
+          - cell "Included" [ref=e116]:
+            - generic [ref=e117]: Included
+        - row "Users 1 Up to 5 Multi-user" [ref=e118]:
+          - rowheader "Users" [ref=e119]
+          - cell "1" [ref=e120]:
+            - generic [ref=e121]: "1"
+          - cell "Up to 5" [ref=e122]:
+            - generic [ref=e123]: Up to 5
+          - cell "Multi-user" [ref=e124]:
+            - generic [ref=e125]: Multi-user
+  - generic [ref=e126]:
+    - generic [ref=e127]:
+      - paragraph [ref=e128]: Every plan includes
+      - heading "The basics should already make you look more prepared." [level=2] [ref=e129]
+    - generic [ref=e130]:
+      - generic [ref=e131]: Workspace-scoped client records
+      - generic [ref=e132]: Receipts, screenshots, photos, and file storage
+      - generic [ref=e133]: Visible payment and approval history
+      - generic [ref=e134]: Clean support without hidden-fee energy
+    - article [ref=e135]:
+      - paragraph [ref=e136]: Optional add-on
+      - heading "Optional recovery-aligned pricing" [level=3] [ref=e137]
+      - paragraph [ref=e138]: If your business is collections-heavy and you want a lower base with a capped success fee, Dossier can support that as an add-on conversation. The standard plans stay simple on purpose.
+  - generic [ref=e139]:
+    - generic [ref=e140]:
+      - paragraph [ref=e141]: FAQ
+      - heading "Questions that come up before someone signs up." [level=2] [ref=e142]
+    - generic [ref=e143]:
+      - article [ref=e144]:
+        - heading "What kind of businesses is Dossier for?" [level=3] [ref=e145]
+        - paragraph [ref=e146]: Dossier is built for freelancers, solo operators, side hustles, and small businesses that need a cleaner way to prove what was agreed to, what was delivered, and what got paid.
+      - article [ref=e147]:
+        - heading "Does this help with chargebacks?" [level=3] [ref=e148]
+        - paragraph [ref=e149]: Yes. Dossier keeps the receipts, screenshots, approvals, messages, and timeline in one place so you can respond with a cleaner record when a payment gets disputed.
+      - article [ref=e150]:
+        - heading "Can I store screenshots, receipts, and signed approvals?" [level=3] [ref=e151]
+        - paragraph [ref=e152]: "Yes. Proof Vault is built for the real mix of files and evidence people actually rely on: screenshots, receipts, photos, signed terms, invoices, messages, and follow-up notes."
+      - article [ref=e153]:
+        - heading "Can I use it for deposits and cancellations?" [level=3] [ref=e154]
+        - paragraph [ref=e155]: Yes. Dossier is designed to keep deposit terms, cancellation windows, confirmations, and acknowledgments tied to the underlying work so you are not reconstructing the basics later.
+      - article [ref=e156]:
+        - heading "Do I need a team to use it?" [level=3] [ref=e157]
+        - paragraph [ref=e158]: No. The Solo plan is made for one-person businesses, and the workflow still feels clean if you are the only one running the record.
+      - article [ref=e159]:
+        - heading "What happens if a client disputes payment?" [level=3] [ref=e160]
+        - paragraph [ref=e161]: Open the client record, review the timeline, pull the supporting proof, and export the evidence packet you need. Dossier helps you stay organized when the story changes.
+  - generic [ref=e162]:
+    - generic [ref=e163]:
+      - paragraph [ref=e164]: Ready to start
+      - heading "Get organized before the next cancellation, chargeback, or payment chase." [level=2] [ref=e165]
+      - paragraph [ref=e166]: Dossier is built to make your business feel more protected, more credible, and easier to defend when the money is on the line.
+    - generic [ref=e167]:
+      - link "Start protecting your work" [ref=e168] [cursor=pointer]:
+        - /url: /users/sign_up
+      - link "See the homepage" [ref=e169] [cursor=pointer]:
+        - /url: /

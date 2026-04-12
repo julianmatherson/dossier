@@ -1512,6 +1512,12 @@ input[type="submit"]:focus-visible {
   font-size: 0.94rem;
 }
 
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 .dashboard-hero,
 .dashboard-layout,
 .dashboard-layout__main,
@@ -2658,6 +2664,24 @@ input[type="submit"]:focus-visible {
   text-align: right;
 }
 
+.list-row__meta--tasks {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.task-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.task-list__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.85rem;
+  font-size: 0.9rem;
+}
+
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -2695,6 +2719,33 @@ input[type="submit"]:focus-visible {
 .status-badge--deposit-requested {
   background: rgba(173, 139, 68, 0.18);
   color: $gold-deep;
+}
+
+.status-badge--high,
+.status-badge--urgent,
+.status-badge--ai-auto,
+.status-badge--ai-task-created,
+.status-badge--ai-signal-detected,
+.status-badge--ai-digest-completed,
+.status-badge--ai-suggestion-approved {
+  background: rgba(31, 90, 76, 0.12);
+  color: $sage;
+}
+
+.status-badge--low,
+.status-badge--ai-suggested {
+  background: rgba(116, 128, 141, 0.14);
+  color: $ink-soft;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.checkbox-row input[type="checkbox"] {
+  margin-top: 0;
 }
 
 .timeline__item {
@@ -2741,6 +2792,20 @@ input[type="submit"]:focus-visible {
 
 .form-grid__full {
   grid-column: 1 / -1;
+}
+
+.ai-settings__fieldset {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid $line;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.ai-settings__fieldset legend {
+  padding: 0 0.45rem;
+  color: $ink;
+  font-weight: 700;
 }
 
 .details-grid {

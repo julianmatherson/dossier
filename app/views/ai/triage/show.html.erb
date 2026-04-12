@@ -1,0 +1,145 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">AI ops</p>
+    <h1>AI triage</h1>
+    <p>Review pending suggestions, recent runs, and the internal tasks AI has already opened for this workspace.</p>
+  </div>
+
+  <div class="page-header__actions">
+    <%= button_to "Run triage now", run_workspace_ai_triage_path(workspace_slug: current_workspace.slug), method: :post, class: "button" %>
+    <% if privileged_access? %>
+      <%= link_to "AI settings", edit_workspace_settings_ai_path(workspace_slug: current_workspace.slug), class: "button button--ghost" %>
+    <% end %>
+  </div>
+</section>
+
+<section class="feature-grid feature-grid--tasks">
+  <article class="feature-card">
+    <p class="eyebrow">Pending suggestions</p>
+    <h3><%= @pending_suggestions.count %> waiting</h3>
+    <p>Suggestions stay reviewable until you approve or dismiss them.</p>
+  </article>
+
+  <article class="feature-card">
+    <p class="eyebrow">AI tasks</p>
+    <h3><%= @auto_tasks.count %> visible</h3>
+    <p>Low-risk internal tasks can be opened automatically when confidence is high enough.</p>
+  </article>
+
+  <article class="feature-card">
+    <p class="eyebrow">Recent runs</p>
+    <h3><%= @recent_runs.count %> tracked</h3>
+    <p>Every AI execution is workspace-scoped, logged, and auditable.</p>
+  </article>
+</section>
+
+<section class="dashboard-section">
+  <div class="dashboard-section__header">
+    <div>
+      <p class="eyebrow">Pending suggestions</p>
+      <h2>Needs review</h2>
+    </div>
+  </div>
+
+  <% if @pending_suggestions.any? %>
+    <div class="task-list">
+      <% @pending_suggestions.each do |suggestion| %>
+        <article class="list-row">
+          <div>
+            <p class="eyebrow"><%= suggestion.suggestion_type.humanize %></p>
+            <h3><%= suggestion.title %></h3>
+            <p><%= suggestion.summary %></p>
+            <p class="task-list__meta">
+              <% if suggestion.subject.present? %>
+                <span><strong>Context:</strong> <%= record_label(suggestion.subject) %></span>
+              <% end %>
+              <span><strong>Confidence:</strong> <%= number_to_percentage(suggestion.confidence.to_f * 100, precision: 0) %></span>
+              <% if workspace_record_path(suggestion.subject).present? %>
+                <span><%= link_to "Open record", workspace_record_path(suggestion.subject), class: "inline-link", data: modal_link_data %></span>
+              <% end %>
+            </p>
+          </div>
+          <div class="list-row__meta list-row__meta--tasks">
+            <%= status_badge(suggestion.status) %>
+            <%= button_to "Approve", approve_workspace_ai_suggestion_path(workspace_slug: current_workspace.slug, id: suggestion), method: :patch, class: "button" %>
+            <%= button_to "Dismiss", dismiss_workspace_ai_suggestion_path(workspace_slug: current_workspace.slug, id: suggestion), method: :patch, class: "button button--ghost" %>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="empty-state">
+      <h3>No pending suggestions</h3>
+      <p>Run AI triage to refresh the queue.</p>
+    </div>
+  <% end %>
+</section>
+
+<section class="dashboard-section">
+  <div class="dashboard-section__header">
+    <div>
+      <p class="eyebrow">AI-created tasks</p>
+      <h2>Low-risk automation</h2>
+    </div>
+  </div>
+
+  <% if @auto_tasks.any? %>
+    <div class="task-list">
+      <% @auto_tasks.each do |task| %>
+        <article class="list-row">
+          <div>
+            <p class="eyebrow"><%= task.source.humanize %></p>
+            <h3><%= task.title %></h3>
+            <p><%= task.description %></p>
+          </div>
+          <div class="list-row__meta list-row__meta--tasks">
+            <%= status_badge(task.status) %>
+            <%= status_badge(task.priority) %>
+            <% if workspace_record_path(task.subject || task.case_record).present? %>
+              <%= link_to "Open record", workspace_record_path(task.subject || task.case_record), class: "inline-link", data: modal_link_data %>
+            <% end %>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="empty-state">
+      <h3>No AI-created tasks yet</h3>
+      <p>Auto-created tasks appear here after a triage run finds safe internal follow-up work.</p>
+    </div>
+  <% end %>
+</section>
+
+<section class="dashboard-section">
+  <div class="dashboard-section__header">
+    <div>
+      <p class="eyebrow">Recent runs</p>
+      <h2>Execution log</h2>
+    </div>
+  </div>
+
+  <% if @recent_runs.any? %>
+    <div class="task-list">
+      <% @recent_runs.each do |run| %>
+        <article class="list-row">
+          <div>
+            <p class="eyebrow"><%= run.run_type.humanize %></p>
+            <h3><%= run.status.humanize %></h3>
+            <p><%= run.provider_key.humanize %> · <%= run.redaction_policy.humanize %> · <%= l(run.created_at, format: :long) %></p>
+          </div>
+          <div class="list-row__meta list-row__meta--tasks">
+            <%= status_badge(run.status) %>
+            <% if run.completed_at.present? %>
+              <span>Finished <%= l(run.completed_at, format: :short) %></span>
+            <% end %>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="empty-state">
+      <h3>No AI runs yet</h3>
+      <p>Each triage or digest run will be recorded here once AI assist is enabled.</p>
+    </div>
+  <% end %>
+</section>

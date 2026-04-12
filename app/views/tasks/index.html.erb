@@ -1,0 +1,102 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Workspace queue</p>
+    <h1>Tasks</h1>
+    <p>Internal follow-up stays visible here across AI triage, case work, and manual operator tasks.</p>
+  </div>
+</section>
+
+<section class="feature-grid feature-grid--tasks">
+  <article class="feature-card">
+    <p class="eyebrow">Open</p>
+    <h3><%= @open_tasks.count %> active</h3>
+    <p>Sorted by due date, urgency, and recent updates.</p>
+  </article>
+
+  <article class="feature-card">
+    <p class="eyebrow">Completed</p>
+    <h3><%= @completed_tasks.count %> recent</h3>
+    <p>Completed tasks stay available for quick review.</p>
+  </article>
+</section>
+
+<section class="dashboard-section">
+  <div class="dashboard-section__header">
+    <div>
+      <p class="eyebrow">Open tasks</p>
+      <h2>Next actions</h2>
+    </div>
+  </div>
+
+  <% if @open_tasks.any? %>
+    <div class="task-list">
+      <% @open_tasks.each do |task| %>
+        <article class="list-row">
+          <div>
+            <p class="eyebrow"><%= task.subject_type.to_s.humanize.presence || "Internal task" %></p>
+            <h3><%= task.title %></h3>
+            <p><%= task.description.presence || task_subject_label(task) %></p>
+            <p class="task-list__meta">
+              <span><strong>Context:</strong> <%= task_subject_label(task) %></span>
+              <% if workspace_record_path(task.subject || task.case_record).present? %>
+                <span><%= link_to "Open record", workspace_record_path(task.subject || task.case_record), class: "inline-link", data: modal_link_data %></span>
+              <% end %>
+              <% if task.due_on.present? %>
+                <span><strong>Due:</strong> <%= l(task.due_on, format: :long) %></span>
+              <% end %>
+            </p>
+          </div>
+          <div class="list-row__meta list-row__meta--tasks">
+            <%= status_badge(task.status) %>
+            <%= status_badge(task.priority) %>
+            <%= status_badge(task.source) %>
+            <%= form_with model: task, url: workspace_task_path(workspace_slug: current_workspace.slug, id: task), method: :patch do |form| %>
+              <%= form.hidden_field :status, value: "completed" %>
+              <%= form.submit "Complete", class: "button button--ghost" %>
+            <% end %>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="empty-state">
+      <h3>No open tasks</h3>
+      <p>When operators or AI create follow-up work, it will appear here.</p>
+    </div>
+  <% end %>
+</section>
+
+<section class="dashboard-section">
+  <div class="dashboard-section__header">
+    <div>
+      <p class="eyebrow">Completed tasks</p>
+      <h2>Recently finished</h2>
+    </div>
+  </div>
+
+  <% if @completed_tasks.any? %>
+    <div class="task-list">
+      <% @completed_tasks.each do |task| %>
+        <article class="list-row">
+          <div>
+            <p class="eyebrow"><%= task.subject_type.to_s.humanize.presence || "Internal task" %></p>
+            <h3><%= task.title %></h3>
+            <p><%= task_subject_label(task) %></p>
+          </div>
+          <div class="list-row__meta list-row__meta--tasks">
+            <%= status_badge(task.status) %>
+            <%= form_with model: task, url: workspace_task_path(workspace_slug: current_workspace.slug, id: task), method: :patch do |form| %>
+              <%= form.hidden_field :status, value: "open" %>
+              <%= form.submit "Reopen", class: "button button--ghost" %>
+            <% end %>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="empty-state">
+      <h3>No completed tasks yet</h3>
+      <p>Finished work will stay visible here for quick review.</p>
+    </div>
+  <% end %>
+</section>

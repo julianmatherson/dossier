@@ -7,6 +7,7 @@
   can_view_testimonials = workspace_permission?(:testimonials)
   can_view_cases = workspace_permission?(:cases)
   can_view_policies = workspace_permission?(:policies)
+  can_view_tasks = tasks_access?
 
   overview_metrics = []
   overview_metrics << {
@@ -269,6 +270,47 @@
           <div class="empty-state">
             <h3>No appointments scheduled</h3>
             <p>Create an appointment to start populating confirmations and no-show history.</p>
+          </div>
+        <% end %>
+      </article>
+    <% end %>
+
+    <% if can_view_tasks %>
+      <article class="dashboard-section dashboard-section--tasks">
+        <div class="dashboard-section__header">
+          <div>
+            <p class="eyebrow">Task queue</p>
+            <h2>Next operator actions</h2>
+          </div>
+          <div class="dashboard-section__meta">
+            <span class="dashboard-section__count"><%= pluralize(@open_tasks.count, "task") %></span>
+            <%= link_to "View tasks", workspace_tasks_path(workspace_slug: current_workspace.slug), class: "inline-link" %>
+          </div>
+        </div>
+
+        <% if @open_tasks.any? %>
+          <div class="dashboard-queue">
+            <% @open_tasks.each do |task| %>
+              <div class="dashboard-queue__item">
+                <div class="dashboard-queue__body">
+                  <span class="dashboard-queue__label"><%= task.subject_type.to_s.humanize.presence || "Task" %></span>
+                  <strong><%= task.title %></strong>
+                  <p><%= task_subject_label(task) %></p>
+                </div>
+                <div class="dashboard-queue__meta dashboard-queue__meta--stacked">
+                  <%= status_badge(task.priority) %>
+                  <%= form_with model: task, url: workspace_task_path(workspace_slug: current_workspace.slug, id: task), method: :patch do |form| %>
+                    <%= form.hidden_field :status, value: "completed" %>
+                    <%= form.submit "Complete", class: "button button--ghost" %>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="empty-state">
+            <h3>No open tasks</h3>
+            <p>AI-created work and manual follow-ups will surface here.</p>
           </div>
         <% end %>
       </article>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_07_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_10_101000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -92,6 +92,61 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_07_120000) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "ai_runs", force: :cascade do |t|
+    t.bigint "actor_id"
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.text "error_message"
+    t.string "input_fingerprint"
+    t.jsonb "metadata_jsonb", default: {}, null: false
+    t.jsonb "output_jsonb", default: {}, null: false
+    t.string "prompt_version"
+    t.string "provider_key", default: "fake", null: false
+    t.string "provider_model"
+    t.string "redaction_policy", default: "redacted", null: false
+    t.string "run_type", default: "triage", null: false
+    t.bigint "source_id"
+    t.string "source_type"
+    t.datetime "started_at"
+    t.string "status", default: "pending", null: false
+    t.string "trigger_mode", default: "manual", null: false
+    t.datetime "updated_at", null: false
+    t.jsonb "usage_jsonb", default: {}, null: false
+    t.bigint "workspace_id", null: false
+    t.index ["actor_id"], name: "index_ai_runs_on_actor_id"
+    t.index ["source_type", "source_id"], name: "index_ai_runs_on_source"
+    t.index ["workspace_id", "run_type", "created_at"], name: "index_ai_runs_on_workspace_id_and_run_type_and_created_at"
+    t.index ["workspace_id", "status", "created_at"], name: "index_ai_runs_on_workspace_id_and_status_and_created_at"
+    t.index ["workspace_id"], name: "index_ai_runs_on_workspace_id"
+  end
+
+  create_table "ai_suggestions", force: :cascade do |t|
+    t.bigint "ai_run_id", null: false
+    t.bigint "applied_record_id"
+    t.string "applied_record_type"
+    t.decimal "confidence", precision: 4, scale: 3, default: "0.0", null: false
+    t.datetime "created_at", null: false
+    t.string "dedupe_key", null: false
+    t.jsonb "proposed_payload_jsonb", default: {}, null: false
+    t.datetime "reviewed_at"
+    t.bigint "reviewer_id"
+    t.string "status", default: "pending", null: false
+    t.bigint "subject_id"
+    t.string "subject_type"
+    t.string "suggestion_type", null: false
+    t.text "summary"
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "workspace_id", null: false
+    t.index ["ai_run_id"], name: "index_ai_suggestions_on_ai_run_id"
+    t.index ["applied_record_type", "applied_record_id"], name: "index_ai_suggestions_on_applied_record"
+    t.index ["reviewer_id"], name: "index_ai_suggestions_on_reviewer_id"
+    t.index ["subject_type", "subject_id"], name: "index_ai_suggestions_on_subject"
+    t.index ["workspace_id", "dedupe_key", "status"], name: "index_ai_suggestions_on_workspace_dedupe_status", unique: true
+    t.index ["workspace_id", "status", "created_at"], name: "index_ai_suggestions_on_workspace_id_and_status_and_created_at"
+    t.index ["workspace_id"], name: "index_ai_suggestions_on_workspace_id"
   end
 
   create_table "appointments", force: :cascade do |t|
@@ -420,18 +475,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_07_120000) do
   end
 
   create_table "tasks", force: :cascade do |t|
+    t.bigint "ai_suggestion_id"
     t.bigint "assignee_id"
-    t.bigint "case_id", null: false
+    t.bigint "case_id"
     t.datetime "completed_at"
     t.datetime "created_at", null: false
+    t.bigint "created_by_id"
     t.text "description"
     t.date "due_on"
+    t.jsonb "metadata_jsonb", default: {}, null: false
+    t.string "priority", default: "normal", null: false
+    t.string "source", default: "manual", null: false
     t.string "status", default: "open", null: false
+    t.bigint "subject_id"
+    t.string "subject_type"
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.bigint "workspace_id", null: false
+    t.index ["ai_suggestion_id"], name: "index_tasks_on_ai_suggestion_id"
     t.index ["assignee_id"], name: "index_tasks_on_assignee_id"
     t.index ["case_id"], name: "index_tasks_on_case_id"
+    t.index ["created_by_id"], name: "index_tasks_on_created_by_id"
+    t.index ["subject_type", "subject_id"], name: "index_tasks_on_subject"
+    t.index ["workspace_id", "status", "due_on"], name: "index_tasks_on_workspace_id_and_status_and_due_on"
     t.index ["workspace_id"], name: "index_tasks_on_workspace_id"
   end
 
@@ -553,6 +619,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_07_120000) do
   add_foreign_key "action_links", "workspaces"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "ai_runs", "users", column: "actor_id"
+  add_foreign_key "ai_runs", "workspaces"
+  add_foreign_key "ai_suggestions", "ai_runs"
+  add_foreign_key "ai_suggestions", "users", column: "reviewer_id"
+  add_foreign_key "ai_suggestions", "workspaces"
   add_foreign_key "appointments", "customers"
   add_foreign_key "appointments", "jobs"
   add_foreign_key "appointments", "users", column: "assigned_user_id"
@@ -599,8 +670,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_07_120000) do
   add_foreign_key "policy_templates", "workspaces"
   add_foreign_key "recovery_sequences", "workspaces"
   add_foreign_key "roles", "accounts"
+  add_foreign_key "tasks", "ai_suggestions"
   add_foreign_key "tasks", "cases"
   add_foreign_key "tasks", "users", column: "assignee_id"
+  add_foreign_key "tasks", "users", column: "created_by_id"
   add_foreign_key "tasks", "workspaces"
   add_foreign_key "testimonial_requests", "appointments"
   add_foreign_key "testimonial_requests", "customers"

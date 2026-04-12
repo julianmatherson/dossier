@@ -143,11 +143,28 @@ module ApplicationHelper
       workspace_case_record_path(workspace_slug: current_workspace.slug, id: record)
     when RecoverySequence
       workspace_recovery_sequence_path(workspace_slug: current_workspace.slug, id: record)
+    when ActionLink
+      workspace_settings_action_links_path(workspace_slug: current_workspace.slug)
+    when Integration, WebhookDelivery
+      workspace_settings_integrations_path(workspace_slug: current_workspace.slug)
     when Testimonial
       workspace_testimonial_path(workspace_slug: current_workspace.slug, id: record)
     when TestimonialRequest
       workspace_testimonial_request_path(workspace_slug: current_workspace.slug, id: record)
     end
+  end
+
+  def task_subject_label(task)
+    record = task.subject || task.case_record
+    return "Internal task" if record.blank?
+
+    record_label(record)
+  end
+
+  def record_label(record)
+    return if record.blank?
+
+    record.try(:title) || record.try(:display_name) || record.try(:number) || record.class.name.humanize
   end
 
   def timeline_summary(event)

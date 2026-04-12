@@ -4,6 +4,8 @@
 
 Dossier is a multi-module operations platform for service-based small businesses. The MVP centers on a structured timeline of customer agreements, payments, fulfillment milestones, policy acknowledgments, disputes, and testimonials.
 
+AI operations extends that model with workspace-scoped triage, suggestion review, internal task creation, and digest workflows. AI is meant to surface operator work, not replace trusted operational records or take customer-facing actions on its own.
+
 ## Primary Users
 
 - Owner-operators who need fast setup and clear ROI
@@ -41,6 +43,6 @@ Dossier is a multi-module operations platform for service-based small businesses
 ### Later
 
 - Referrals
-- AI case assist
+- AI case assist and workspace AI triage
 - Deeper provider integrations
 - Vertical templates

@@ -20,12 +20,23 @@ class Workspace < ApplicationRecord
   has_many :attachments, dependent: :destroy
   has_many :messages, dependent: :destroy
   has_many :case_records, class_name: "CaseRecord", dependent: :destroy
-  has_many :case_tasks, class_name: "CaseTask", dependent: :destroy
+  has_many :tasks, class_name: "Task", dependent: :destroy
+  has_many :case_tasks, class_name: "CaseTask"
   has_many :testimonial_requests, dependent: :destroy
   has_many :testimonials, dependent: :destroy
   has_many :recovery_sequences, dependent: :destroy
   has_many :integrations, dependent: :destroy
   has_many :webhook_deliveries, dependent: :destroy
+  has_many :ai_runs, dependent: :destroy
+  has_many :ai_suggestions, dependent: :destroy
 
   validates :name, :slug, :time_zone, presence: true
+
+  def ai_settings
+    Ai::Settings.load_for(self)
+  end
+
+  def ai_enabled?
+    Ai::Settings.enabled?(self)
+  end
 end

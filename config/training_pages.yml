@@ -66,6 +66,13 @@ appointments#new:
     - "Select the customer and job so the appointment lands on the correct records."
     - "Use status to distinguish scheduled work from confirmed commitments."
     - "Notes should capture arrival instructions or internal follow-up details."
+tasks#index:
+  title: "Tasks guide"
+  summary: "This queue keeps operator follow-up visible across case work, AI triage, and manual internal actions."
+  bullets:
+    - "Only tasks tied to modules visible to your role appear here."
+    - "Use Complete or Reopen to keep the queue current without leaving the workspace shell."
+    - "Open record jumps back to the source record when one is available."
 invoices#index:
   title: "Invoices guide"
   summary: "Billing and recovery stay visible here so operators can review balance exposure without leaving the workspace shell."
@@ -129,6 +136,20 @@ settings/integrations#index:
     - "Each provider card shows the current readiness state."
     - "Connected timestamps confirm when a provider was activated."
     - "Planned providers are placeholders for future credentials and sync logic."
+ai/triage#show:
+  title: "AI triage guide"
+  summary: "AI triage surfaces workspace-scoped suggestions, logged runs, and low-risk internal tasks without taking customer-facing actions."
+  bullets:
+    - "Run triage manually when you want a fresh pass over the workspace."
+    - "Approve or dismiss suggestions one by one so higher-risk work stays reviewable."
+    - "AI-created tasks are limited to internal follow-up by default."
+settings/ai#edit:
+  title: "AI settings guide"
+  summary: "AI settings control whether the workspace uses AI, how much data is shared, and which detectors can auto-create internal tasks."
+  bullets:
+    - "Enable AI only after choosing a provider, model, and redaction mode."
+    - "Auto-task threshold controls how confident AI must be before it creates internal work automatically."
+    - "Event authority stays separate from task automation so the timeline remains trustworthy."
 evidence_packets#show:
   title: "Evidence packet guide"
   summary: "The packet is the printable proof view for disputes, no-shows, chargebacks, or policy enforcement."

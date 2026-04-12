@@ -20,6 +20,10 @@ module EventTaxonomy
     testimonial_received
     case_opened
     evidence_exported
+    ai_signal_detected
+    ai_task_created
+    ai_suggestion_approved
+    ai_digest_completed
   ].freeze
 
   def self.valid?(name)

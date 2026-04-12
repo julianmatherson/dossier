@@ -9,6 +9,14 @@ def upsert_record!(scope, lookup, attributes = {})
   record
 end
 
+def upsert_action_link!(workspace:, token:, **attributes)
+  upsert_record!(
+    workspace.action_links,
+    { lookup_token_digest: ActionLink.digest_for(token) },
+    attributes.merge(token: token)
+  )
+end
+
 def seed_time(days_from_today:, hour:, min: 0)
   Time.zone.local(Date.current.year, Date.current.month, Date.current.day, hour, min) + days_from_today.days
 end
@@ -66,12 +74,13 @@ def ensure_membership!(user:, account:, workspace:, role:, status:, invited_at: 
   )
 end
 
-def ensure_event!(workspace:, seed_key:, subject:, event_type:, occurred_at:, actor: nil, channel: "system", payload: {})
-  metadata = { "seed_key" => seed_key }
-  event = workspace.events.find_by(metadata_jsonb: metadata)
+def ensure_event!(workspace:, seed_key:, subject:, event_type:, occurred_at:, actor: nil, channel: "system", payload: {}, metadata: {})
+  seed_metadata = { "seed_key" => seed_key }
+  event = workspace.events.find_by("metadata_jsonb ->> 'seed_key' = ?", seed_key)
   return event if event.present?
 
   normalized_payload = payload.deep_stringify_keys
+  normalized_metadata = metadata.deep_stringify_keys
 
   workspace.events.create!(
     actor: actor,
@@ -81,7 +90,7 @@ def ensure_event!(workspace:, seed_key:, subject:, event_type:, occurred_at:, ac
     occurred_at: occurred_at,
     payload_version: 1,
     payload_jsonb: normalized_payload,
-    metadata_jsonb: metadata,
+    metadata_jsonb: seed_metadata.merge(normalized_metadata),
     immutable_hash: Digest::SHA256.hexdigest(
       [
         workspace.id,
@@ -111,7 +120,18 @@ ActiveRecord::Base.transaction do
     status: "active",
     settings: {
       playbook: "timeline-first",
-      seeded_at: Date.current.iso8601
+      seeded_at: Date.current.iso8601,
+      ai: {
+        enabled: true,
+        provider_key: "fake",
+        model_name: "dossier-fake-v1",
+        prompt_version: "triage-v1",
+        redaction_mode: "redacted",
+        auto_create_task_threshold: 0.85,
+        event_authority_mode: "signal_only",
+        event_whitelist: [],
+        detectors: Ai::Settings::DETECTOR_DEFAULTS
+      }
     }
   )
 
@@ -807,9 +827,9 @@ ActiveRecord::Base.transaction do
     failure_message: "Retry failed because the account had insufficient funds."
   )
 
-  deposit_action_link = upsert_record!(
-    primary_workspace.action_links,
-    { token: "deposit-demo-link" },
+  deposit_action_link = upsert_action_link!(
+    workspace: primary_workspace,
+    token: "deposit-demo-link",
     action_type: "deposit",
     subject: job_b,
     status: "completed",
@@ -819,9 +839,9 @@ ActiveRecord::Base.transaction do
     last_accessed_at: seed_time(days_from_today: -4, hour: 13)
   )
 
-  completion_action_link = upsert_record!(
-    primary_workspace.action_links,
-    { token: "completion-approval-link" },
+  completion_action_link = upsert_action_link!(
+    workspace: primary_workspace,
+    token: "completion-approval-link",
     action_type: "completion",
     subject: job_a,
     status: "completed",
@@ -831,9 +851,9 @@ ActiveRecord::Base.transaction do
     last_accessed_at: seed_time(days_from_today: -6, hour: 16)
   )
 
-  scope_change_action_link = upsert_record!(
-    primary_workspace.action_links,
-    { token: "scope-change-review-link" },
+  scope_change_action_link = upsert_action_link!(
+    workspace: primary_workspace,
+    token: "scope-change-review-link",
     action_type: "scope_change",
     subject: job_c,
     status: "completed",
@@ -843,9 +863,9 @@ ActiveRecord::Base.transaction do
     last_accessed_at: seed_time(days_from_today: -1, hour: 10)
   )
 
-  cancellation_action_link = upsert_record!(
-    primary_workspace.action_links,
-    { token: "cancellation-policy-link" },
+  cancellation_action_link = upsert_action_link!(
+    workspace: primary_workspace,
+    token: "cancellation-policy-link",
     action_type: "policy_acknowledgment",
     subject: appointment_i,
     status: "pending",
@@ -1480,6 +1500,87 @@ ActiveRecord::Base.transaction do
   ].each do |attributes|
     ensure_event!(workspace: primary_workspace, **attributes)
   end
+
+  primary_ai_run = upsert_record!(
+    primary_workspace.ai_runs,
+    { input_fingerprint: "seed:northline-ai-triage-run" },
+    actor: owner,
+    trigger_mode: "manual",
+    run_type: "triage",
+    status: "completed",
+    provider_key: "fake",
+    provider_model: "dossier-fake-v1",
+    prompt_version: "triage-v1",
+    redaction_policy: "redacted",
+    output_jsonb: { "suggestion_count" => 2, "auto_task_count" => 1 },
+    usage_jsonb: {},
+    metadata_jsonb: { "seed_key" => "northline-ai-triage-run" },
+    started_at: seed_time(days_from_today: -1, hour: 8),
+    completed_at: seed_time(days_from_today: -1, hour: 8, min: 5)
+  )
+
+  primary_ai_task = upsert_record!(
+    primary_workspace.tasks,
+    { title: "Review recovery plan for INV-1007", subject: invoice_g },
+    assignee: billing,
+    created_by: owner,
+    description: "INV-1007 is overdue with no active recovery sequence. Decide the next internal step.",
+    status: "open",
+    priority: "high",
+    source: "ai_auto",
+    due_on: Date.current,
+    metadata_jsonb: { detector_key: "invoice_without_recovery", ai_run_id: primary_ai_run.id }
+  )
+
+  primary_ai_suggestion = upsert_record!(
+    primary_workspace.ai_suggestions,
+    { dedupe_key: "seed:northline-ai-pending", status: "pending" },
+    ai_run: primary_ai_run,
+    subject: stripe_integration,
+    suggestion_type: "task",
+    confidence: 0.89,
+    title: "Review Stripe webhook delivery failures",
+    summary: "Recent Stripe webhook deliveries failed or were ignored and need operator review.",
+    proposed_payload_jsonb: {
+      "detector_key" => "integration_delivery_failure",
+      "title" => "Review Stripe webhook delivery failures",
+      "description" => "Inspect recent failed webhook deliveries and reconnect the provider if needed.",
+      "priority" => "high",
+      "subject_type" => "Integration",
+      "subject_id" => stripe_integration.id
+    }
+  )
+
+  ensure_event!(
+    workspace: primary_workspace,
+    seed_key: "northline-ai-signal",
+    subject: stripe_integration,
+    event_type: "ai_signal_detected",
+    occurred_at: seed_time(days_from_today: -1, hour: 8, min: 2),
+    actor: owner,
+    channel: "ai",
+    payload: {
+      summary: "AI detected repeated Stripe webhook failures.",
+      suggestion_id: primary_ai_suggestion.id,
+      confidence: primary_ai_suggestion.confidence.to_f
+    },
+    metadata: { ai_run_id: primary_ai_run.id, ai_suggestion_id: primary_ai_suggestion.id }
+  )
+
+  ensure_event!(
+    workspace: primary_workspace,
+    seed_key: "northline-ai-task-created",
+    subject: primary_ai_task,
+    event_type: "ai_task_created",
+    occurred_at: seed_time(days_from_today: -1, hour: 8, min: 3),
+    actor: owner,
+    channel: "ai",
+    payload: {
+      summary: "AI created a recovery review task for INV-1007.",
+      task_id: primary_ai_task.id
+    },
+    metadata: { ai_run_id: primary_ai_run.id }
+  )
 
   secondary_account = upsert_record!(
     Account,

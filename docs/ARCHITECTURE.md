@@ -56,6 +56,17 @@
 - `CaseRecord`
 - `CaseTask`
 
+### AI Operations
+
+- `AiRun`
+- `AiSuggestion`
+- `Task`
+- `Ai::ContextBuilder`
+- `Ai::TriageRunner`
+- `Ai::DigestRunner`
+- `Ai::SuggestionApplier`
+- `Ai::Provider`
+
 ## Principles
 
 - Every external signal becomes an internal event
@@ -63,6 +74,7 @@
 - Tenant scoping everywhere
 - Secure defaults for signed links and exports
 - Integration logic stays behind adapters and services
+- AI runs and suggestions stay workspace-scoped, auditable, and append-only in the event ledger
 
 ## Current Scaffold Decisions
 
@@ -72,3 +84,4 @@
 - Platform admins and workspace owners use MFA-gated privileged sessions with session visibility and forced logout controls
 - Public action links store encrypted delivery tokens with hashed lookup digests, lifecycle state, and access logging
 - The Sidekiq web UI is mounted only for signed-in platform admins
+- AI settings live in `workspace.settings["ai"]`, provider credentials stay in environment or Rails credentials, and low-risk AI automation is limited to internal tasks by default

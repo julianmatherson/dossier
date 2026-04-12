@@ -10,6 +10,9 @@
     <% if workspace_permission?(:appointments) %>
       <%= link_to "Appointments", workspace_appointments_path(workspace_slug: current_workspace.slug), class: "app-nav__link #{'is-active' if controller_name == 'appointments'}" %>
     <% end %>
+    <% if tasks_access? %>
+      <%= link_to "Tasks", workspace_tasks_path(workspace_slug: current_workspace.slug), class: "app-nav__link #{'is-active' if controller_name == 'tasks'}" %>
+    <% end %>
     <% if workspace_permission?(:invoices) %>
       <%= link_to "Invoices", workspace_invoices_path(workspace_slug: current_workspace.slug), class: "app-nav__link #{'is-active' if controller_name == 'invoices' || controller_path == 'settings/invoice_workflows'}" %>
     <% end %>
@@ -28,6 +31,12 @@
     <% end %>
     <% if workspace_permission?(:integrations) %>
       <%= link_to "Integrations", workspace_settings_integrations_path(workspace_slug: current_workspace.slug), class: "app-nav__link #{'is-active' if controller_path == 'settings/integrations'}" %>
+    <% end %>
+    <% if workspace_permission?(:ai_assist) %>
+      <%= link_to "AI Ops", workspace_ai_triage_path(workspace_slug: current_workspace.slug), class: "app-nav__link #{'is-active' if controller_path.start_with?('ai/')}" %>
+    <% end %>
+    <% if workspace_permission?(:ai_assist) && privileged_access? %>
+      <%= link_to "AI settings", edit_workspace_settings_ai_path(workspace_slug: current_workspace.slug), class: "app-nav__link #{'is-active' if controller_path == 'settings/ai'}" %>
     <% end %>
     <% if privileged_access? %>
       <%= link_to "Security", workspace_settings_security_path(workspace_slug: current_workspace.slug), class: "app-nav__link #{'is-active' if controller_path == 'settings/security' || controller_path == 'settings/security_sessions'}" %>
