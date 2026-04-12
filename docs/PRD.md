@@ -5,6 +5,7 @@
 Dossier is a multi-module operations platform for service-based small businesses. The MVP centers on a structured timeline of customer agreements, payments, fulfillment milestones, policy acknowledgments, disputes, and testimonials.
 
 AI operations extends that model with workspace-scoped triage, suggestion review, internal task creation, and digest workflows. AI is meant to surface operator work, not replace trusted operational records or take customer-facing actions on its own.
+Hosted AI access uses a workspace-provided API key, while local AI uses a workspace-configured endpoint. Dossier does not assume a shared platform model credential.
 
 ## Primary Users
 
@@ -20,6 +21,7 @@ AI operations extends that model with workspace-scoped triage, suggestion review
 - Operators can generate branded invoices with workspace-specific fields and policy terms
 - Operators can export evidence packets
 - Operators can run basic failed-payment and overdue-invoice recovery flows
+- Operators can run AI triage and manual digest to turn workspace data or pasted notes into reviewable internal follow-up
 - Operators can request and store testimonials
 
 ## V1 Scope
@@ -43,6 +45,6 @@ AI operations extends that model with workspace-scoped triage, suggestion review
 ### Later
 
 - Referrals
-- AI case assist and workspace AI triage
+- AI case assist and deeper digest inputs for attachments, messages, and webhook payloads
 - Deeper provider integrations
 - Vertical templates

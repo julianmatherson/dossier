@@ -12,6 +12,9 @@
       <p class="eyebrow"><%= provider %></p>
       <h3><%= integration&.status&.humanize || "Planned" %></h3>
       <p><%= integration&.connected_at ? "Connected #{l(integration.connected_at, format: :short)}" : "Connector boundary scaffolded and ready for provider credentials." %></p>
+      <% if integration.present? && workspace_permission?(:ai_assist) %>
+        <p><%= link_to "Open AI digest", workspace_ai_triage_path(workspace_slug: current_workspace.slug, source_type: "Integration", source_id: integration.id), class: "inline-link" %></p>
+      <% end %>
     </article>
   <% end %>
 </section>

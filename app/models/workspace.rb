@@ -29,6 +29,7 @@ class Workspace < ApplicationRecord
   has_many :webhook_deliveries, dependent: :destroy
   has_many :ai_runs, dependent: :destroy
   has_many :ai_suggestions, dependent: :destroy
+  has_one :ai_provider_credential, dependent: :destroy
 
   validates :name, :slug, :time_zone, presence: true
 

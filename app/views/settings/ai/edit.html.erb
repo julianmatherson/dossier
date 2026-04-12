@@ -2,11 +2,22 @@
   <div>
     <p class="eyebrow">Settings</p>
     <h1>AI assist</h1>
-    <p>Configure workspace AI, automatic task creation, event authority, and detector behavior.</p>
+    <p>Configure workspace AI, automatic task creation, event authority, and detector behavior. Dossier does not provide a shared model key.</p>
   </div>
 </section>
 
 <%= form_with scope: :ai_settings, url: workspace_settings_ai_path(workspace_slug: current_workspace.slug), method: :patch, class: "form-grid" do |form| %>
+  <% if @ai_errors.present? %>
+    <div class="form-errors form-grid__full">
+      <h3>Fix the highlighted fields</h3>
+      <ul>
+        <% @ai_errors.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
   <label class="form-grid__full checkbox-row">
     <%= form.check_box :enabled, checked: @ai_settings["enabled"] %>
     <span>Enable AI assist for this workspace</span>
@@ -14,17 +25,34 @@
 
   <label>
     <span>Provider</span>
-    <%= form.select :provider_key, options_for_select(Ai::Settings::PROVIDER_KEYS.map { |key| [ key.humanize, key ] }, @ai_settings["provider_key"]) %>
+    <%= form.select :provider_key, options_for_select(@provider_options, @ai_settings["provider_key"]) %>
   </label>
 
   <label>
     <span>Model name</span>
-    <%= form.text_field :model_name, value: @ai_settings["model_name"], placeholder: "gpt-5-mini or provider-specific model" %>
+    <%= form.text_field :model_name, value: @ai_settings["model_name"], placeholder: "Provider-specific model name" %>
   </label>
 
   <label>
     <span>Prompt version</span>
     <%= form.text_field :prompt_version, value: @ai_settings["prompt_version"] %>
+  </label>
+
+  <label>
+    <span>Provider API key</span>
+    <%= password_field_tag "ai_provider_credential[api_key]", nil, placeholder: (@ai_provider_credential.api_key_configured? ? "Stored key ending in #{@ai_provider_credential.api_key_last4}" : "Paste your provider API key"), autocomplete: "off" %>
+    <span class="workflow-note__text">Required for hosted providers such as OpenAI. Leave blank to keep the current key.</span>
+  </label>
+
+  <label>
+    <span>Local AI endpoint</span>
+    <%= text_field_tag "ai_provider_credential[local_endpoint]", @ai_provider_credential.local_endpoint, placeholder: "http://127.0.0.1:1234/v1" %>
+    <span class="workflow-note__text">Use a reachable OpenAI-compatible local endpoint. The app will route requests to its chat completions path.</span>
+  </label>
+
+  <label class="form-grid__full checkbox-row">
+    <%= check_box_tag "ai_provider_credential[clear_api_key]", "1", false %>
+    <span>Remove the stored provider API key</span>
   </label>
 
   <label>

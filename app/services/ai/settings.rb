@@ -1,6 +1,6 @@
 module Ai
   module Settings
-    PROVIDER_KEYS = %w[fake openai].freeze
+    PROVIDER_KEYS = %w[openai local_openai fake].freeze
     REDACTION_MODES = %w[redacted full_context metadata_only].freeze
     EVENT_AUTHORITY_MODES = %w[signal_only draft_events auto_operational].freeze
     DETECTOR_AUTOMATION_MODES = %w[off suggest auto_task].freeze
@@ -18,8 +18,8 @@ module Ai
 
     DEFAULTS = {
       "enabled" => false,
-      "provider_key" => "fake",
-      "model_name" => "dossier-fake-v1",
+      "provider_key" => "openai",
+      "model_name" => "",
       "prompt_version" => "triage-v1",
       "redaction_mode" => "redacted",
       "auto_create_task_threshold" => 0.85,
@@ -42,6 +42,25 @@ module Ai
 
     def enabled?(workspace)
       load_for(workspace).fetch("enabled", false)
+    end
+
+    def available_provider_keys
+      return PROVIDER_KEYS unless Rails.env.production?
+
+      PROVIDER_KEYS - [ "fake" ]
+    end
+
+    def provider_label(provider_key)
+      case provider_key.to_s
+      when "openai"
+        "OpenAI (your API key)"
+      when "local_openai"
+        "Local AI (OpenAI-compatible)"
+      when "fake"
+        "Fake provider (development/test)"
+      else
+        provider_key.to_s.humanize
+      end
     end
 
     def detector_settings(workspace, detector_key)

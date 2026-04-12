@@ -1582,6 +1582,59 @@ ActiveRecord::Base.transaction do
     metadata: { ai_run_id: primary_ai_run.id }
   )
 
+  primary_ai_digest_run = upsert_record!(
+    primary_workspace.ai_runs,
+    { input_fingerprint: "seed:northline-ai-digest-run" },
+    actor: owner,
+    source: case_record_b,
+    trigger_mode: "manual",
+    run_type: "digest",
+    status: "completed",
+    provider_key: "fake",
+    provider_model: "dossier-fake-v1",
+    prompt_version: "digest-v1",
+    redaction_policy: "redacted",
+    output_jsonb: { "suggestion_count" => 1 },
+    usage_jsonb: {},
+    metadata_jsonb: { "seed_key" => "northline-ai-digest-run", "source_type" => "CaseRecord" },
+    started_at: seed_time(days_from_today: -1, hour: 8, min: 20),
+    completed_at: seed_time(days_from_today: -1, hour: 8, min: 22)
+  )
+
+  primary_ai_digest_suggestion = upsert_record!(
+    primary_workspace.ai_suggestions,
+    { dedupe_key: "seed:northline-ai-digest", status: "pending" },
+    ai_run: primary_ai_digest_run,
+    subject: case_record_b,
+    suggestion_type: "digest",
+    confidence: 0.78,
+    title: "Review imported case record",
+    summary: "Captured structured candidates from Chargeback response packet for operator review.",
+    proposed_payload_jsonb: {
+      "instructions" => "Extract structured operational candidates. Do not create customer-facing actions.",
+      "detected_entities" => [ "task" ],
+      "source_type" => "CaseRecord",
+      "source_label" => case_record_b.title,
+      "input_count" => 1
+    }
+  )
+
+  ensure_event!(
+    workspace: primary_workspace,
+    seed_key: "northline-ai-digest-completed",
+    subject: case_record_b,
+    event_type: "ai_digest_completed",
+    occurred_at: seed_time(days_from_today: -1, hour: 8, min: 22),
+    actor: owner,
+    channel: "ai",
+    payload: {
+      summary: "AI digest completed for Chargeback response packet.",
+      suggestion_count: 1,
+      suggestion_id: primary_ai_digest_suggestion.id
+    },
+    metadata: { ai_run_id: primary_ai_digest_run.id, ai_suggestion_id: primary_ai_digest_suggestion.id }
+  )
+
   secondary_account = upsert_record!(
     Account,
     { slug: "fieldcraft-home-services" },

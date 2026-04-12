@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Ai::TriageRunner do
   it "creates deterministic suggestions and auto-applies safe task work" do
-    workspace = create(:workspace, settings: { "ai" => { "enabled" => true } })
+    workspace = create(:workspace, settings: { "ai" => { "enabled" => true, "provider_key" => "fake" } })
     owner = create(:user)
     customer = create(:customer, workspace: workspace, created_by: owner, name: "Harper Lane Homes")
     job = create(:job, workspace: workspace, customer: customer, owner: owner, title: "Stale job", status: "in_progress", ends_on: 2.days.ago.to_date)
@@ -24,7 +24,7 @@ RSpec.describe Ai::TriageRunner do
   end
 
   it "does not duplicate work on rerun" do
-    workspace = create(:workspace, settings: { "ai" => { "enabled" => true } })
+    workspace = create(:workspace, settings: { "ai" => { "enabled" => true, "provider_key" => "fake" } })
     owner = create(:user)
     customer = create(:customer, workspace: workspace, created_by: owner)
     job = create(:job, workspace: workspace, customer: customer, owner: owner, title: "Stale job", status: "in_progress", ends_on: 3.days.ago.to_date)

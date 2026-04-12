@@ -5,6 +5,9 @@
 <div class="record-modal">
   <%= render "shared/record_modals/actions" do %>
     <%= link_to "Add task", "#{workspace_case_record_path(workspace_slug: current_workspace.slug, id: @case_record)}#case-task-form", class: "button button--ghost", data: (turbo_frame_request? ? { turbo_frame: "_top" } : {}) %>
+    <% if workspace_permission?(:ai_assist) %>
+      <%= link_to "AI digest", workspace_ai_triage_path(workspace_slug: current_workspace.slug, source_type: "CaseRecord", source_id: @case_record.id), class: "button button--ghost", data: (turbo_frame_request? ? { turbo_frame: "_top" } : {}) %>
+    <% end %>
     <% if turbo_frame_request? %>
       <%= link_to "Open page", workspace_case_record_path(workspace_slug: current_workspace.slug, id: @case_record), class: "button button--ghost", data: { turbo_frame: "_top" } %>
     <% end %>

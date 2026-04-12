@@ -40,6 +40,7 @@ Rails.application.routes.draw do
 
     namespace :ai do
       resource :triage, only: :show, controller: :triage do
+        post :digest, on: :collection
         post :run, on: :collection
       end
       resources :suggestions, only: [] do

@@ -141,13 +141,14 @@ ai/triage#show:
   summary: "AI triage surfaces workspace-scoped suggestions, logged runs, and low-risk internal tasks without taking customer-facing actions."
   bullets:
     - "Run triage manually when you want a fresh pass over the workspace."
+    - "Paste operational notes into manual digest when you want structured review items without scanning the full workspace."
     - "Approve or dismiss suggestions one by one so higher-risk work stays reviewable."
     - "AI-created tasks are limited to internal follow-up by default."
 settings/ai#edit:
   title: "AI settings guide"
   summary: "AI settings control whether the workspace uses AI, how much data is shared, and which detectors can auto-create internal tasks."
   bullets:
-    - "Enable AI only after choosing a provider, model, and redaction mode."
+    - "Enable AI only after choosing a provider, model, and either a workspace API key or a local AI endpoint."
     - "Auto-task threshold controls how confident AI must be before it creates internal work automatically."
     - "Event authority stays separate from task automation so the timeline remains trustworthy."
 evidence_packets#show:

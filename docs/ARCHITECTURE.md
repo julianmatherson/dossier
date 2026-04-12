@@ -60,8 +60,10 @@
 
 - `AiRun`
 - `AiSuggestion`
+- `AiProviderCredential`
 - `Task`
 - `Ai::ContextBuilder`
+- `Ai::DigestJob`
 - `Ai::TriageRunner`
 - `Ai::DigestRunner`
 - `Ai::SuggestionApplier`
@@ -84,4 +86,7 @@
 - Platform admins and workspace owners use MFA-gated privileged sessions with session visibility and forced logout controls
 - Public action links store encrypted delivery tokens with hashed lookup digests, lifecycle state, and access logging
 - The Sidekiq web UI is mounted only for signed-in platform admins
-- AI settings live in `workspace.settings["ai"]`, provider credentials stay in environment or Rails credentials, and low-risk AI automation is limited to internal tasks by default
+- AI settings live in `workspace.settings["ai"]`, but hosted provider API keys are stored per workspace in encrypted `AiProviderCredential` records instead of app-wide credentials
+- Local AI uses a workspace-scoped OpenAI-compatible endpoint, keeping the provider boundary the same whether the model runs remotely or on the operator's machine
+- Low-risk AI automation is limited to internal tasks by default
+- The AI ops surface can queue full triage runs or manual digest runs from pasted notes and optional record context

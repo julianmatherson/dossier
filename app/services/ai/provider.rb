@@ -42,10 +42,21 @@ module Ai
 
     def provider
       key = @workspace.ai_settings.fetch("provider_key", "fake")
+      credential = @workspace.ai_provider_credential
 
       case key
       when "openai"
-        Ai::Providers::OpenAi.new(model_name: @workspace.ai_settings["model_name"])
+        Ai::Providers::OpenAi.new(
+          model_name: @workspace.ai_settings["model_name"],
+          api_key: credential&.api_key
+        )
+      when "local_openai"
+        Ai::Providers::OpenAi.new(
+          model_name: @workspace.ai_settings["model_name"],
+          endpoint: credential&.local_endpoint,
+          require_api_key: false,
+          provider_label: "Local AI"
+        )
       else
         Ai::Providers::Fake.new(model_name: @workspace.ai_settings["model_name"])
       end

@@ -36,6 +36,47 @@
 <section class="dashboard-section">
   <div class="dashboard-section__header">
     <div>
+      <p class="eyebrow">Manual digest</p>
+      <h2>Turn notes into review items</h2>
+      <p>Paste operational notes, inbound message excerpts, or webhook payload text to create reviewable suggestions without changing customer-facing records.</p>
+    </div>
+  </div>
+
+  <%= form_with scope: :digest_request,
+                url: digest_workspace_ai_triage_path(workspace_slug: current_workspace.slug),
+                method: :post,
+                class: "form-grid" do |form| %>
+    <% if @digest_source.present? %>
+      <div class="form-grid__full">
+        <p class="eyebrow">Attached context</p>
+        <p>
+          <strong><%= record_label(@digest_source) %></strong>
+          (<%= @digest_source.class.name.humanize %>)
+          <% if workspace_record_path(@digest_source).present? %>
+            · <%= link_to "Open record", workspace_record_path(@digest_source), class: "inline-link", data: modal_link_data %>
+          <% end %>
+        </p>
+        <%= form.hidden_field :source_type, value: @digest_source.class.name %>
+        <%= form.hidden_field :source_id, value: @digest_source.id %>
+      </div>
+    <% end %>
+
+    <div class="form-grid__full">
+      <%= form.label :input_text, "Paste notes or raw operational text" %>
+      <%= form.text_area :input_text,
+                         rows: 6,
+                         placeholder: "Example: Customer replied that the invoice is overdue, wants a payment plan, and asked for a call tomorrow morning." %>
+    </div>
+
+    <div class="form-actions form-grid__full">
+      <%= form.submit "Create digest suggestions", class: "button" %>
+    </div>
+  <% end %>
+</section>
+
+<section class="dashboard-section">
+  <div class="dashboard-section__header">
+    <div>
       <p class="eyebrow">Pending suggestions</p>
       <h2>Needs review</h2>
     </div>
@@ -125,7 +166,12 @@
           <div>
             <p class="eyebrow"><%= run.run_type.humanize %></p>
             <h3><%= run.status.humanize %></h3>
-            <p><%= run.provider_key.humanize %> · <%= run.redaction_policy.humanize %> · <%= l(run.created_at, format: :long) %></p>
+            <p>
+              <%= run.provider_key.humanize %> · <%= run.redaction_policy.humanize %> · <%= l(run.created_at, format: :long) %>
+              <% if run.source.present? %>
+                · <%= record_label(run.source) %>
+              <% end %>
+            </p>
           </div>
           <div class="list-row__meta list-row__meta--tasks">
             <%= status_badge(run.status) %>

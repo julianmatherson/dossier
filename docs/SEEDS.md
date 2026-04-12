@@ -24,4 +24,5 @@
 - Draft, scheduled, in-progress, completed, disputed, and archived records
 - Multiple operators, invited memberships, and cross-workspace admin access
 - Audit entries, messages, attachments, webhook deliveries, and fuller event ledger coverage
-- AI assist enabled on the primary workspace with one logged run, one pending suggestion, one auto-created task, and AI signal events
+- AI assist enabled on the primary workspace with triage and digest runs, pending suggestions, one auto-created task, and AI signal events
+- Demo AI activity uses the fake provider in seed data only; real workspaces must be configured with a user-supplied API key or a local AI endpoint

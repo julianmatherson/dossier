@@ -47,15 +47,20 @@ module Ai
       )
 
       suggestions = response.fetch("suggestions").map do |payload|
+        normalized_payload = payload.deep_stringify_keys
+        dedupe_key = "digest:#{@source&.class&.name || "text"}:#{@source&.id || Digest::SHA256.hexdigest(@input_text)}:#{normalized_payload.fetch("title").parameterize}"
+        existing = @workspace.ai_suggestions.where(dedupe_key: dedupe_key, status: %w[pending applied]).order(created_at: :desc).first
+        next existing if existing.present?
+
         @workspace.ai_suggestions.create!(
           ai_run: run,
           subject: @source,
-          suggestion_type: payload.fetch("suggestion_type", "digest"),
-          confidence: payload.fetch("confidence", 0.5),
-          title: payload.fetch("title"),
-          summary: payload["summary"],
-          proposed_payload_jsonb: payload.fetch("payload", {}),
-          dedupe_key: "digest:#{@source&.class&.name || "text"}:#{@source&.id || Digest::SHA256.hexdigest(@input_text)}:#{payload.fetch("title").parameterize}"
+          suggestion_type: normalized_payload.fetch("suggestion_type", "digest"),
+          confidence: normalized_payload.fetch("confidence", 0.5),
+          title: normalized_payload.fetch("title"),
+          summary: normalized_payload["summary"],
+          proposed_payload_jsonb: normalized_payload.fetch("payload", {}),
+          dedupe_key: dedupe_key
         )
       end
 
